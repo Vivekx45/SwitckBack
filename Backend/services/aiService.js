@@ -199,4 +199,145 @@ Rules:
   ]);
 }
 
-module.exports = { processOnboardingChat, generateInitialCareerPlan };
+/**
+ * Generates a 5-question AI Skill Verification Quiz tailored to the student's profile & role.
+ */
+async function generateSkillQuiz(profile, targetRole) {
+  const skillsList = (profile.skills || []).map((s) => `${s.name} (${s.level})`).join(', ') || 'General Programming';
+
+  const prompt = `You are Switchback's Technical Assessment Engine.
+Create a 5-question multiple-choice skill verification quiz for a student targeting "${targetRole}".
+Their claimed skills: ${skillsList}.
+
+Return ONLY valid JSON with this exact schema:
+{
+  "questions": [
+    {
+      "question": "Clear, practical technical question (no markdown code blocks needed, keep concise)",
+      "options": ["Option A", "Option B", "Option C", "Option D"],
+      "correctIndex": 0,
+      "skillTag": "e.g. Python | JavaScript | DSA | Databases | React",
+      "explanation": "1 concise sentence explaining why the correct answer is right"
+    }
+  ]
+}
+
+Rules:
+- Exactly 5 questions.
+- Mix foundational and practical applied questions matching their claimed skills and target role.
+- correctIndex must be 0, 1, 2, or 3.`;
+
+  const fallback = {
+    questions: [
+      {
+        question: 'Which data structure provides O(1) average-time lookup by key?',
+        options: ['Linked List', 'Hash Table / Map', 'Binary Search Tree', 'Stack'],
+        correctIndex: 1,
+        skillTag: 'Core CS / DSA',
+        explanation: 'Hash tables map keys to buckets via a hash function for O(1) average lookup.',
+      },
+      {
+        question: 'In RESTful APIs, which HTTP method is idempotent and used to replace a resource?',
+        options: ['POST', 'GET', 'PUT', 'CONNECT'],
+        correctIndex: 2,
+        skillTag: 'APIs & Backend',
+        explanation: 'PUT replaces a target resource and produces the same state when repeated.',
+      },
+      {
+        question: 'What does Git command "git checkout -b feature/auth" do?',
+        options: [
+          'Deletes the feature/auth branch',
+          'Creates and switches to a new branch named feature/auth',
+          'Merges feature/auth into main',
+          'Pushes local commits to origin',
+        ],
+        correctIndex: 1,
+        skillTag: 'Git & Workflow',
+        explanation: 'The -b flag creates a new branch and immediately checks it out.',
+      },
+      {
+        question: 'Why do we hash passwords with bcrypt before storing them in a database?',
+        options: [
+          'To compress database storage',
+          'To speed up SQL joins',
+          'To protect user credentials even if the database is leaked',
+          'To allow password recovery in plain text',
+        ],
+        correctIndex: 2,
+        skillTag: 'Security',
+        explanation: 'Salted one-way hashing prevents attackers from reading plain-text passwords.',
+      },
+      {
+        question: 'Which approach best prevents N+1 query performance issues in database-backed apps?',
+        options: [
+          'Running queries inside a for-loop',
+          'Eager loading / batching queries with joins or $in',
+          'Disabling database indexes',
+          'Storing JSON inside CSS files',
+        ],
+        correctIndex: 1,
+        skillTag: 'Databases',
+        explanation: 'Batching or joining fetches related records in one round-trip instead of N queries.',
+      },
+    ],
+  };
+
+  return callGeminiJSON(prompt, fallback, ['questions']);
+}
+
+/**
+ * Answers career discovery & market-trend questions for undecided or exploring students.
+ */
+async function askCareerDiscovery(profile, careerPlan, question) {
+  const prompt = `You are Switchback's AI Career Counselor specializing in 2026 tech hiring trends.
+Student Profile: ${JSON.stringify(profile)}
+Current Recommended Careers: ${JSON.stringify(careerPlan?.recommendedCareers || [])}
+Student's Question: "${question}"
+
+Return ONLY valid JSON:
+{
+  "answer": "Clear, encouraging, actionable 3-5 sentence answer grounded in 2026 tech trends and their exact background.",
+  "suggestedRoles": ["1 to 3 relevant role titles they might like"]
+}`;
+
+  const fallback = {
+    answer:
+      'Based on 2026 hiring trends, Full Stack Development with AI API integration and Data/ML Engineering have the highest fresher demand. Focus on building 2 deployed projects that solve real problems rather than collecting certificates.',
+    suggestedRoles: ['Full Stack Developer', 'AI/ML Engineer'],
+  };
+
+  return callGeminiJSON(prompt, fallback, ['answer']);
+}
+
+/**
+ * Context-aware 24/7 AI Career Mentor Quick-Chat.
+ */
+async function askMentorChat(profile, careerPlan, tasks, message) {
+  const pendingTasks = (tasks || []).filter((t) => !t.isCompleted).map((t) => t.title);
+  const prompt = `You are Switchback's 24/7 AI Career Mentor.
+Student Profile: ${JSON.stringify(profile)}
+Target Role: ${careerPlan?.targetRole || 'Undecided'} (Readiness: ${careerPlan?.readinessScore || 0}%)
+Top Skill Gaps: ${JSON.stringify((careerPlan?.skillGaps || []).slice(0, 3))}
+Pending Tasks: ${JSON.stringify(pendingTasks.slice(0, 4))}
+
+Student asks: "${message}"
+
+Return ONLY valid JSON:
+{
+  "reply": "Direct, practical, personalized advice in 2-4 sentences referencing their specific role, gaps, or tasks."
+}`;
+
+  const fallback = {
+    reply: `For your ${careerPlan?.targetRole || 'tech'} path, prioritize closing your top skill gap (${careerPlan?.skillGaps?.[0]?.skill || 'core fundamentals'}) and completing your next pending task. Consistency for ${profile?.weeklyHours || 10} hrs/week will steadily raise your readiness score!`,
+  };
+
+  return callGeminiJSON(prompt, fallback, ['reply']);
+}
+
+module.exports = {
+  processOnboardingChat,
+  generateInitialCareerPlan,
+  generateSkillQuiz,
+  askCareerDiscovery,
+  askMentorChat,
+};

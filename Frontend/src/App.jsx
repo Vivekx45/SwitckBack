@@ -3,7 +3,7 @@ import { GoogleOAuthProvider } from '@react-oauth/google';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import LandingPage from './pages/LandingPage';
 import OnboardingPage from './pages/OnboardingPage';
-import DashboardPlaceholder from './pages/DashboardPlaceholder';
+import DashboardPage from './pages/DashboardPage';
 
 function AppRoutes() {
   const { user, loading } = useAuth();
@@ -50,7 +50,7 @@ function AppRoutes() {
         element={
           user ? (
             user.onboardingCompleted ? (
-              <DashboardPlaceholder />
+              <DashboardPage />
             ) : (
               <Navigate to="/onboarding" replace />
             )
