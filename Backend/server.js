@@ -29,14 +29,21 @@ app.use('/api/onboarding', onboardingRoutes);
 app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/quiz', quizRoutes);
 
-// Start server after connecting to MongoDB Atlas
-connectDB(process.env.MONGO_URI)
-  .then(() => {
-    app.listen(PORT, () => {
-      console.log(`Switchback Backend running on http://localhost:${PORT}`);
-    });
-  })
-  .catch((err) => {
-    console.error('Failed to connect to MongoDB Atlas:', err.message);
-    process.exit(1);
-  });
+// Start server immediately and connect/auto-retry MongoDB Atlas
+app.listen(PORT, () => {
+  console.log(`Switchback Backend running on http://localhost:${PORT}`);
+});
+
+async function initDatabaseWithRetry() {
+  try {
+    await connectDB(process.env.MONGO_URI);
+  } catch (err) {
+    console.error('MongoDB Atlas connection failed:', err.message);
+    console.error(
+      'ACTION REQUIRED: In MongoDB Atlas -> Network Access, add 0.0.0.0/0 (Allow Access from Anywhere) if your IP changed. Retrying in 5s...'
+    );
+    setTimeout(initDatabaseWithRetry, 5000);
+  }
+}
+
+initDatabaseWithRetry();
