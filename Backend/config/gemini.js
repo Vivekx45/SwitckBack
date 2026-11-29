@@ -36,7 +36,7 @@ async function callGeminiJSON(prompt, fallbackData, requiredKeys = []) {
   }
 
   const model = client.getGenerativeModel({
-    model: 'gemini-2.0-flash',
+    model: 'gemini-3.8-flash',
     generationConfig: {
       responseMimeType: 'application/json',
       temperature: 0.4,

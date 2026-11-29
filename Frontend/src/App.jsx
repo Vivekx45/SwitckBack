@@ -2,7 +2,8 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { GoogleOAuthProvider } from '@react-oauth/google';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import LandingPage from './pages/LandingPage';
-import OnboardingPlaceholder from './pages/OnboardingPlaceholder';
+import OnboardingPage from './pages/OnboardingPage';
+import DashboardPlaceholder from './pages/DashboardPlaceholder';
 
 function AppRoutes() {
   const { user, loading } = useAuth();
@@ -32,11 +33,31 @@ function AppRoutes() {
       />
       <Route
         path="/onboarding"
-        element={user ? <OnboardingPlaceholder /> : <Navigate to="/" replace />}
+        element={
+          user ? (
+            user.onboardingCompleted ? (
+              <Navigate to="/dashboard" replace />
+            ) : (
+              <OnboardingPage />
+            )
+          ) : (
+            <Navigate to="/" replace />
+          )
+        }
       />
       <Route
         path="/dashboard"
-        element={user ? <OnboardingPlaceholder /> : <Navigate to="/" replace />}
+        element={
+          user ? (
+            user.onboardingCompleted ? (
+              <DashboardPlaceholder />
+            ) : (
+              <Navigate to="/onboarding" replace />
+            )
+          ) : (
+            <Navigate to="/" replace />
+          )
+        }
       />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
