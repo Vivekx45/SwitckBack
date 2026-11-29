@@ -45,7 +45,12 @@ async function callGeminiJSON(prompt, fallbackData, requiredKeys = []) {
 
   for (let attempt = 1; attempt <= 2; attempt++) {
     try {
-      const result = await model.generateContent(prompt);
+      const result = await Promise.race([
+        model.generateContent(prompt),
+        new Promise((_, reject) =>
+          setTimeout(() => reject(new Error('Gemini request timed out after 15s')), 15000)
+        ),
+      ]);
       const text = result.response.text();
       const parsed = parseSafeJSON(text);
 

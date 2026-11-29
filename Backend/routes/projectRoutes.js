@@ -71,7 +71,7 @@ router.patch('/:id', protect, async (req, res) => {
     const project = await ProjectItem.findOneAndUpdate(
       { _id: req.params.id, userId: req.user._id },
       update,
-      { new: true }
+      { returnDocument: 'after' }
     );
     if (!project) return res.status(404).json({ message: 'Project not found' });
     return res.json({ project });

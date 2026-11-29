@@ -2,7 +2,7 @@ import axios from 'axios';
 
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000/api',
-  timeout: 30000,
+  timeout: 90000,
 });
 
 api.interceptors.request.use((config) => {
@@ -19,7 +19,10 @@ api.interceptors.response.use(
     const status = error.response?.status;
     const serverMsg = error.response?.data?.message;
 
-    if (!error.response) {
+    if (error.code === 'ECONNABORTED') {
+      error.friendlyMessage =
+        'AI analysis took longer than expected. Please click again to retry.';
+    } else if (!error.response) {
       error.friendlyMessage =
         'Cannot reach Switchback server. Please ensure the Backend is running on port 5000.';
     } else if (status === 503) {

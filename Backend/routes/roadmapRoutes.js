@@ -45,7 +45,7 @@ router.post('/generate', protect, async (req, res) => {
         weeklyHours: profile?.weeklyHours || 10,
         weeks: aiData.weeks || [],
       },
-      { upsert: true, new: true }
+      { upsert: true, returnDocument: 'after' }
     );
     return res.json({ roadmap });
   } catch (err) {
