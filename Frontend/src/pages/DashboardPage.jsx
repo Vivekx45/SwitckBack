@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
   LogOut,
-  Zap,
   MessageCircle,
   Loader2,
   LayoutDashboard,
@@ -12,6 +11,9 @@ import {
 } from 'lucide-react';
 import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
+import { BrandLogo } from '../components/layout/BrandLogo';
+import { Button } from '../components/ui/Button';
+import { Badge } from '../components/ui/Badge';
 import ReadinessBanner from '../components/dashboard/ReadinessBanner';
 import CareerDiscoveryPanel from '../components/dashboard/CareerDiscoveryPanel';
 import SkillRadarAndGaps from '../components/dashboard/SkillRadarAndGaps';
@@ -71,52 +73,40 @@ export default function DashboardPage() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-slate-950 text-slate-300">
-        <Loader2 className="mb-3 h-8 w-8 animate-spin text-indigo-500" />
+      <div className="flex min-h-screen flex-col items-center justify-center bg-[#09090b] text-xs text-zinc-400">
+        <Loader2 className="mb-3 h-7 w-7 animate-spin text-blue-500" />
         Loading your Switchback Command Center...
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 pb-20">
-      {/* Top Navbar */}
-      <header className="sticky top-0 z-40 border-b border-slate-800 bg-slate-950/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-6 py-3.5">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 to-cyan-500">
-              <Zap className="h-4 w-4 text-white" />
-            </div>
-            <span className="text-lg font-extrabold text-white">
-              Switch<span className="text-indigo-400">back</span>
-            </span>
-            {user?.accountType === 'demo' && (
-              <span className="rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-semibold text-emerald-300">
-                Demo: {user.demoId}
-              </span>
-            )}
+    <div className="min-h-screen bg-[#09090b] text-zinc-100 pb-20">
+      <header className="sticky top-0 z-40 border-b border-zinc-800/80 bg-[#09090b]/90 backdrop-blur-md">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
+          <div className="flex items-center gap-3">
+            <BrandLogo size="sm" />
+            <Badge
+              variant={user?.accountType === 'demo' ? 'emerald' : 'neutral'}
+              className="hidden sm:inline-flex font-mono"
+            >
+              {user?.accountType === 'demo' ? `Demo: ${user.demoId}` : user?.email}
+            </Badge>
           </div>
 
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => setMentorOpen(true)}
-              className="flex items-center gap-1.5 rounded-xl bg-indigo-600/20 border border-indigo-500/40 px-3.5 py-1.5 text-xs font-semibold text-indigo-300 hover:bg-indigo-600/30 transition"
-            >
-              <MessageCircle className="h-3.5 w-3.5" /> AI Mentor
-            </button>
-            <button
-              type="button"
-              onClick={logout}
-              className="flex items-center gap-1.5 rounded-xl border border-slate-800 px-3 py-1.5 text-xs text-slate-400 hover:text-white transition"
-            >
-              <LogOut className="h-3.5 w-3.5" /> Sign Out
-            </button>
+          <div className="flex items-center gap-2.5">
+            <Button variant="secondary" size="sm" onClick={() => setMentorOpen(true)}>
+              <MessageCircle className="h-3.5 w-3.5 text-blue-400" /> AI Mentor
+            </Button>
+            <Button variant="outline" size="sm" onClick={logout}>
+              <LogOut className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Sign Out</span>
+            </Button>
           </div>
         </div>
 
         {/* Navigation Tabs */}
-        <div className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-6 pb-2.5">
+        <div className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-4 pb-2.5 sm:px-6">
           {TABS.map((t) => {
             const Icon = t.icon;
             const active = activeTab === t.id;
@@ -125,10 +115,10 @@ export default function DashboardPage() {
                 key={t.id}
                 type="button"
                 onClick={() => setActiveTab(t.id)}
-                className={`flex shrink-0 items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition ${
+                className={`flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition cursor-pointer ${
                   active
-                    ? 'bg-indigo-600 text-white shadow'
-                    : 'text-slate-400 hover:bg-slate-900 hover:text-white'
+                    ? 'bg-zinc-100 text-zinc-950 shadow-sm'
+                    : 'text-zinc-400 hover:bg-zinc-900 hover:text-zinc-100'
                 }`}
               >
                 <Icon className="h-3.5 w-3.5" />
@@ -139,20 +129,16 @@ export default function DashboardPage() {
         </div>
       </header>
 
-      {/* Main Content */}
-      <main className="mx-auto max-w-7xl space-y-6 px-6 pt-6">
+      <main className="mx-auto max-w-7xl space-y-5 px-4 pt-6 sm:px-6">
         {loadError && (
-          <div className="flex items-center justify-between rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-xs text-red-300">
+          <div className="flex items-center justify-between rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-3 text-xs text-red-300">
             <span>{loadError}</span>
-            <button
-              type="button"
-              onClick={() => window.location.reload()}
-              className="rounded-lg bg-red-500/20 px-3 py-1 font-semibold text-white hover:bg-red-500/30"
-            >
+            <Button variant="secondary" size="sm" onClick={() => window.location.reload()}>
               Retry
-            </button>
+            </Button>
           </div>
         )}
+
         {activeTab === 'overview' && (
           <>
             <ReadinessBanner
@@ -183,7 +169,7 @@ export default function DashboardPage() {
 
             <SkillRadarAndGaps careerPlan={careerPlan} />
 
-            <div className="grid gap-6 lg:grid-cols-12">
+            <div className="grid gap-5 lg:grid-cols-12">
               <div className="lg:col-span-8">
                 <DailyWeeklyTasks tasks={tasks} setTasks={setTasks} />
               </div>
@@ -219,15 +205,15 @@ export default function DashboardPage() {
         )}
       </main>
 
-      {/* Floating AI Mentor Trigger */}
       {!mentorOpen && (
-        <button
-          type="button"
+        <Button
+          variant="accent"
+          size="md"
           onClick={() => setMentorOpen(true)}
-          className="fixed bottom-5 right-5 z-40 flex items-center gap-2 rounded-full bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-xl shadow-indigo-600/30 hover:bg-indigo-500 transition"
+          className="fixed bottom-5 right-5 z-40 rounded-full shadow-xl"
         >
           <MessageCircle className="h-4 w-4" /> Ask AI Mentor
-        </button>
+        </Button>
       )}
 
       <AIMentorQuickChat

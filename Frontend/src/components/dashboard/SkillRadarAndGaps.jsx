@@ -16,44 +16,31 @@ export default function SkillRadarAndGaps({ careerPlan }) {
   const gaps = careerPlan?.skillGaps || [];
 
   const priorityBadge = (p) => {
-    if (p === 'High') return 'bg-red-500/15 text-red-300 border-red-500/30';
-    if (p === 'Medium') return 'bg-amber-500/15 text-amber-300 border-amber-500/30';
-    return 'bg-slate-700/40 text-slate-300 border-slate-600';
+    if (p === 'High') return 'bg-red-500/10 text-red-400 border-red-500/30';
+    if (p === 'Medium') return 'bg-amber-500/10 text-amber-300 border-amber-500/30';
+    return 'bg-zinc-800 text-zinc-300 border-zinc-700';
   };
 
   return (
-    <div className="grid gap-6 lg:grid-cols-12">
-      {/* Radar Chart */}
-      <div className="lg:col-span-5 rounded-2xl border border-slate-800 bg-slate-900 p-5 shadow-lg">
-        <h3 className="text-base font-bold text-white">Skill Radar vs. Industry Benchmark</h3>
-        <p className="text-xs text-slate-400">
-          Visualizing your current level against {careerPlan?.targetRole || 'target'} expectations.
+    <div className="grid gap-5 lg:grid-cols-12">
+      <div className="lg:col-span-5 rounded-xl border border-zinc-800 bg-[#111114] p-5">
+        <h3 className="text-sm font-semibold text-zinc-50">Skill Radar vs. Industry Benchmark</h3>
+        <p className="text-xs text-zinc-400">
+          Current level vs. {careerPlan?.targetRole || 'target'} expectations.
         </p>
 
         <div className="mt-4 h-64 w-full">
           <ResponsiveContainer width="100%" height="100%">
             <RadarChart cx="50%" cy="50%" outerRadius="72%" data={radarData}>
-              <PolarGrid stroke="#334155" />
-              <PolarAngleAxis dataKey="domain" tick={{ fill: '#cbd5e1', fontSize: 11 }} />
+              <PolarGrid stroke="#27272a" />
+              <PolarAngleAxis dataKey="domain" tick={{ fill: '#a1a1aa', fontSize: 11 }} />
               <PolarRadiusAxis angle={30} domain={[0, 100]} tick={false} axisLine={false} />
-              <Radar
-                name="You"
-                dataKey="current"
-                stroke="#6366f1"
-                fill="#6366f1"
-                fillOpacity={0.45}
-              />
-              <Radar
-                name="Benchmark"
-                dataKey="benchmark"
-                stroke="#10b981"
-                fill="#10b981"
-                fillOpacity={0.15}
-              />
+              <Radar name="You" dataKey="current" stroke="#3b82f6" fill="#3b82f6" fillOpacity={0.4} />
+              <Radar name="Benchmark" dataKey="benchmark" stroke="#10b981" fill="#10b981" fillOpacity={0.15} />
               <Tooltip
                 contentStyle={{
-                  backgroundColor: '#0f172a',
-                  borderColor: '#334155',
+                  backgroundColor: '#09090b',
+                  borderColor: '#27272a',
                   borderRadius: '8px',
                   fontSize: '12px',
                 }}
@@ -63,60 +50,52 @@ export default function SkillRadarAndGaps({ careerPlan }) {
           </ResponsiveContainer>
         </div>
 
-        {/* Strengths */}
-        <div className="mt-4 border-t border-slate-800 pt-4">
-          <p className="mb-2 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-400">
-            <ShieldCheck className="h-4 w-4" /> Top Strengths
+        <div className="mt-4 border-t border-zinc-800/80 pt-4">
+          <p className="mb-2 flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-emerald-400">
+            <ShieldCheck className="h-3.5 w-3.5" /> Top Strengths
           </p>
           <ul className="space-y-1.5">
             {strengths.map((s, idx) => (
-              <li key={idx} className="text-xs text-slate-300">
-                • {s}
-              </li>
+              <li key={idx} className="text-xs text-zinc-300">• {s}</li>
             ))}
           </ul>
         </div>
       </div>
 
-      {/* Priority Skill Gaps */}
-      <div className="lg:col-span-7 rounded-2xl border border-slate-800 bg-slate-900 p-5 shadow-lg">
+      <div className="lg:col-span-7 rounded-xl border border-zinc-800 bg-[#111114] p-5">
         <div className="mb-4 flex items-center justify-between">
           <div>
-            <h3 className="flex items-center gap-2 text-base font-bold text-white">
+            <h3 className="flex items-center gap-2 text-sm font-semibold text-zinc-50">
               <AlertTriangle className="h-4 w-4 text-amber-400" />
               AI-Identified Skill Gaps
             </h3>
-            <p className="text-xs text-slate-400">
-              Prioritized list of what to close first for {careerPlan?.targetRole || 'your goal'}.
+            <p className="text-xs text-zinc-400">
+              Prioritized gaps to close for {careerPlan?.targetRole || 'your goal'}.
             </p>
           </div>
-          <span className="rounded-lg bg-slate-800 px-2.5 py-1 text-xs font-semibold text-slate-300">
-            {gaps.length} Gaps Found
+          <span className="rounded border border-zinc-800 bg-[#09090b] px-2.5 py-1 font-mono text-[11px] text-zinc-300">
+            {gaps.length} GAPS
           </span>
         </div>
 
-        <div className="space-y-3">
+        <div className="space-y-2.5">
           {gaps.map((g, idx) => (
             <div
               key={idx}
-              className="rounded-xl border border-slate-800 bg-slate-950 p-4 hover:border-slate-700 transition"
+              className="rounded-lg border border-zinc-800 bg-[#09090b] p-4 hover:border-zinc-700 transition"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-sm font-bold text-white">{g.skill}</span>
+                <span className="text-sm font-semibold text-zinc-100">{g.skill}</span>
                 <div className="flex items-center gap-2">
-                  <span
-                    className={`rounded-md border px-2 py-0.5 text-[11px] font-semibold ${priorityBadge(
-                      g.priority
-                    )}`}
-                  >
-                    {g.priority} Priority
+                  <span className={`rounded border px-2 py-0.5 font-mono text-[10px] font-semibold ${priorityBadge(g.priority)}`}>
+                    {g.priority}
                   </span>
-                  <span className="rounded-md border border-slate-700 bg-slate-900 px-2 py-0.5 text-[11px] text-slate-400">
+                  <span className="rounded border border-zinc-800 bg-[#111114] px-2 py-0.5 font-mono text-[10px] text-zinc-400">
                     {g.difficulty}
                   </span>
                 </div>
               </div>
-              <p className="mt-1.5 text-xs text-slate-400 leading-relaxed">{g.reason}</p>
+              <p className="mt-1.5 text-xs text-zinc-400 leading-relaxed">{g.reason}</p>
             </div>
           ))}
         </div>

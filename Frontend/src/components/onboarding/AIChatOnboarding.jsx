@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Send, Bot, User, Loader2, CheckCircle2, Sparkles } from 'lucide-react';
 import api from '../../services/api';
+import { Button } from '../ui/Button';
 
 const STARTER_PROMPTS = [
   "I'm a 2nd year B.Tech CSE student. I know basic Python and HTML, interested in AI, and can study 10 hrs/week. Not sure which exact career to pick.",
@@ -12,7 +13,7 @@ export default function AIChatOnboarding({ profileData, onChange, onComplete }) 
     {
       role: 'assistant',
       content:
-        "Hi! I'm your Switchback AI Career Counselor. Tell me about your current education, skills you already know, interests, career goal (or if you're unsure), and how many hours/week you can dedicate!",
+        "Hi! I'm your Switchback AI Career Counselor. Tell me about your current education, skills you already know, interests, career goal (or if you're unsure), and how many hours/week you can dedicate.",
     },
   ]);
   const [input, setInput] = useState('');
@@ -36,21 +37,17 @@ export default function AIChatOnboarding({ profileData, onChange, onComplete }) 
 
       const { reply, extractedProfile, isComplete } = res.data;
       if (extractedProfile) {
-        onChange({
-          ...profileData,
-          ...extractedProfile,
-          onboardingMode: 'chat',
-        });
+        onChange({ ...profileData, ...extractedProfile, onboardingMode: 'chat' });
       }
       if (isComplete) setIsReady(true);
 
       setMessages((prev) => [...prev, { role: 'assistant', content: reply }]);
-    } catch {
+    } catch (err) {
       setMessages((prev) => [
         ...prev,
         {
           role: 'assistant',
-          content: 'Oops, I had a quick hiccup. Could you repeat that or click Review Summary?',
+          content: err.friendlyMessage || 'Could not process that message. Try again or click Review & Confirm Now.',
         },
       ]);
     } finally {
@@ -59,74 +56,64 @@ export default function AIChatOnboarding({ profileData, onChange, onComplete }) 
   };
 
   return (
-    <div className="rounded-2xl border border-slate-800 bg-slate-900 p-5 sm:p-6 shadow-xl">
-      {/* Live Extracted Snapshot */}
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-950 px-4 py-2.5">
-        <div className="flex flex-wrap items-center gap-2 text-xs text-slate-300">
-          <Sparkles className="h-4 w-4 text-indigo-400" />
-          <span className="font-semibold text-white">AI Extracted:</span>
-          <span className="rounded bg-slate-800 px-2 py-0.5">
+    <div className="rounded-xl border border-zinc-800 bg-[#111114] p-5 sm:p-6">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-zinc-800 bg-[#09090b] px-4 py-2.5">
+        <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-300">
+          <Sparkles className="h-3.5 w-3.5 text-blue-400" />
+          <span className="font-semibold text-zinc-100">Extracted:</span>
+          <span className="rounded border border-zinc-800 bg-[#111114] px-2 py-0.5 font-mono text-[11px]">
             Edu: {profileData.education?.degree || '—'} {profileData.education?.year || ''}
           </span>
-          <span className="rounded bg-slate-800 px-2 py-0.5">
+          <span className="rounded border border-zinc-800 bg-[#111114] px-2 py-0.5 font-mono text-[11px]">
             Skills: {profileData.skills?.length || 0}
           </span>
-          <span className="rounded bg-slate-800 px-2 py-0.5">
+          <span className="rounded border border-zinc-800 bg-[#111114] px-2 py-0.5 font-mono text-[11px]">
             Goal: {profileData.careerGoal || 'undecided'}
           </span>
         </div>
 
-        <button
-          type="button"
+        <Button
+          variant={isReady ? 'emerald' : 'secondary'}
+          size="sm"
           onClick={onComplete}
-          className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-            isReady
-              ? 'bg-emerald-600 text-white hover:bg-emerald-500 animate-pulse'
-              : 'border border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700'
-          }`}
         >
           <CheckCircle2 className="h-3.5 w-3.5" />
           {isReady ? 'Ready! Review Summary' : 'Review & Confirm Now'}
-        </button>
+        </Button>
       </div>
 
-      {/* Chat Messages */}
-      <div className="mb-4 h-72 space-y-3 overflow-y-auto rounded-xl border border-slate-800 bg-slate-950 p-4">
+      <div className="mb-4 h-72 space-y-3 overflow-y-auto rounded-lg border border-zinc-800 bg-[#09090b] p-4">
         {messages.map((m, i) => (
-          <div
-            key={i}
-            className={`flex items-start gap-2.5 ${m.role === 'user' ? 'justify-end' : ''}`}
-          >
+          <div key={i} className={`flex items-start gap-2.5 ${m.role === 'user' ? 'justify-end' : ''}`}>
             {m.role === 'assistant' && (
-              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-indigo-600/20 text-indigo-400">
-                <Bot className="h-4 w-4" />
+              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-blue-500/30 bg-blue-500/10 text-blue-400">
+                <Bot className="h-3.5 w-3.5" />
               </div>
             )}
             <div
-              className={`max-w-[80%] rounded-xl px-3.5 py-2.5 text-sm leading-relaxed ${
+              className={`max-w-[80%] rounded-lg px-3.5 py-2.5 text-xs leading-relaxed ${
                 m.role === 'user'
-                  ? 'bg-indigo-600 text-white'
-                  : 'border border-slate-800 bg-slate-900 text-slate-200'
+                  ? 'bg-blue-600 text-white'
+                  : 'border border-zinc-800 bg-[#111114] text-zinc-200'
               }`}
             >
               {m.content}
             </div>
             {m.role === 'user' && (
-              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-slate-800 text-slate-300">
-                <User className="h-4 w-4" />
+              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-zinc-800 bg-[#111114] text-zinc-300">
+                <User className="h-3.5 w-3.5" />
               </div>
             )}
           </div>
         ))}
         {sending && (
-          <div className="flex items-center gap-2 text-xs text-slate-400">
-            <Loader2 className="h-4 w-4 animate-spin text-indigo-400" />
+          <div className="flex items-center gap-2 text-xs text-zinc-400">
+            <Loader2 className="h-3.5 w-3.5 animate-spin text-blue-400" />
             AI Counselor is analyzing your response...
           </div>
         )}
       </div>
 
-      {/* Quick Starter Examples */}
       {messages.length <= 2 && (
         <div className="mb-3 flex flex-wrap gap-2">
           {STARTER_PROMPTS.map((p, idx) => (
@@ -134,15 +121,14 @@ export default function AIChatOnboarding({ profileData, onChange, onComplete }) 
               key={idx}
               type="button"
               onClick={() => sendMessage(p)}
-              className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-left text-xs text-slate-400 hover:border-indigo-500/50 hover:text-indigo-300 transition"
+              className="rounded-lg border border-zinc-800 bg-[#09090b] px-3 py-1.5 text-left text-xs text-zinc-400 hover:border-blue-500/50 hover:text-blue-300 transition cursor-pointer"
             >
-              Try example {idx + 1}: &ldquo;{p.slice(0, 62)}...&rdquo;
+              Example {idx + 1}: &ldquo;{p.slice(0, 62)}...&rdquo;
             </button>
           ))}
         </div>
       )}
 
-      {/* Input Box */}
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -155,16 +141,11 @@ export default function AIChatOnboarding({ profileData, onChange, onComplete }) 
           placeholder="Describe your background, skills, interests, and weekly time..."
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          className="flex-1 rounded-xl border border-slate-700 bg-slate-950 px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+          className="flex-1 rounded-lg border border-zinc-800 bg-[#09090b] px-3.5 py-2.5 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-blue-500 focus:outline-none"
         />
-        <button
-          type="submit"
-          disabled={sending || !input.trim()}
-          className="flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-500 disabled:opacity-50 transition"
-        >
-          <Send className="h-4 w-4" />
-          Send
-        </button>
+        <Button type="submit" variant="accent" disabled={sending || !input.trim()}>
+          <Send className="h-4 w-4" /> Send
+        </Button>
       </form>
     </div>
   );

@@ -1,29 +1,16 @@
 import { useState } from 'react';
 import { Plus, X, ArrowRight, ArrowLeft, CheckCircle2 } from 'lucide-react';
+import { Button } from '../ui/Button';
 
 const QUICK_SKILLS = [
-  'Python',
-  'JavaScript',
-  'HTML/CSS',
-  'React',
-  'Node.js',
-  'Java',
-  'C++',
-  'SQL',
-  'Git',
-  'Machine Learning',
-  'Data Structures',
+  'Python', 'JavaScript', 'HTML/CSS', 'React', 'Node.js', 'Java',
+  'C++', 'SQL', 'Git', 'Machine Learning', 'Data Structures',
 ];
 
 const INTEREST_OPTIONS = [
-  'Web Development',
-  'Artificial Intelligence & ML',
-  'Data Science & Analytics',
-  'Cloud & DevOps',
-  'Cybersecurity',
-  'Mobile App Development',
-  'UI/UX Design',
-  'Competitive Programming',
+  'Web Development', 'Artificial Intelligence & ML', 'Data Science & Analytics',
+  'Cloud & DevOps', 'Cybersecurity', 'Mobile App Development',
+  'UI/UX Design', 'Competitive Programming',
 ];
 
 const CAREER_GOALS = [
@@ -42,35 +29,24 @@ export default function MultiStepForm({ profileData, onChange, onComplete }) {
   const [customSkill, setCustomSkill] = useState('');
   const [customLevel, setCustomLevel] = useState('Beginner');
 
-  const updateField = (key, val) => {
-    onChange({ ...profileData, [key]: val });
-  };
-
-  const updateEdu = (key, val) => {
-    onChange({
-      ...profileData,
-      education: { ...(profileData.education || {}), [key]: val },
-    });
-  };
+  const updateField = (key, val) => onChange({ ...profileData, [key]: val });
+  const updateEdu = (key, val) =>
+    onChange({ ...profileData, education: { ...(profileData.education || {}), [key]: val } });
 
   const toggleSkill = (name, level = 'Beginner') => {
     const existing = profileData.skills || [];
     const found = existing.find((s) => s.name.toLowerCase() === name.toLowerCase());
     if (found) {
-      updateField(
-        'skills',
-        existing.filter((s) => s.name.toLowerCase() !== name.toLowerCase())
-      );
+      updateField('skills', existing.filter((s) => s.name.toLowerCase() !== name.toLowerCase()));
     } else {
       updateField('skills', [...existing, { name, level }]);
     }
   };
 
   const setSkillLevel = (name, level) => {
-    const existing = profileData.skills || [];
     updateField(
       'skills',
-      existing.map((s) => (s.name === name ? { ...s, level } : s))
+      (profileData.skills || []).map((s) => (s.name === name ? { ...s, level } : s))
     );
   };
 
@@ -81,104 +57,86 @@ export default function MultiStepForm({ profileData, onChange, onComplete }) {
       (s) => s.name.toLowerCase() === customSkill.trim().toLowerCase()
     );
     if (!exists) {
-      updateField('skills', [
-        ...(profileData.skills || []),
-        { name: customSkill.trim(), level: customLevel },
-      ]);
+      updateField('skills', [...(profileData.skills || []), { name: customSkill.trim(), level: customLevel }]);
     }
     setCustomSkill('');
   };
 
   const toggleInterest = (interest) => {
     const existing = profileData.interests || [];
-    if (existing.includes(interest)) {
-      updateField(
-        'interests',
-        existing.filter((i) => i !== interest)
-      );
-    } else {
-      updateField('interests', [...existing, interest]);
-    }
+    updateField(
+      'interests',
+      existing.includes(interest) ? existing.filter((i) => i !== interest) : [...existing, interest]
+    );
   };
 
   return (
-    <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6 sm:p-8 shadow-xl">
+    <div className="rounded-xl border border-zinc-800 bg-[#111114] p-6 sm:p-8">
       {/* Progress Steps */}
       <div className="mb-6 flex items-center justify-between">
         {[1, 2, 3, 4].map((num) => (
           <div key={num} className="flex flex-1 items-center">
             <div
-              className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold transition ${
+              className={`flex h-7 w-7 items-center justify-center rounded-full font-mono text-xs font-bold transition ${
                 step >= num
-                  ? 'bg-indigo-600 text-white'
-                  : 'border border-slate-700 bg-slate-950 text-slate-500'
+                  ? 'bg-blue-600 text-white'
+                  : 'border border-zinc-800 bg-[#09090b] text-zinc-500'
               }`}
             >
-              {step > num ? <CheckCircle2 className="h-4 w-4" /> : num}
+              {step > num ? <CheckCircle2 className="h-3.5 w-3.5" /> : num}
             </div>
             {num < 4 && (
-              <div
-                className={`mx-2 h-0.5 flex-1 ${step > num ? 'bg-indigo-600' : 'bg-slate-800'}`}
-              />
+              <div className={`mx-2 h-px flex-1 ${step > num ? 'bg-blue-600' : 'bg-zinc-800'}`} />
             )}
           </div>
         ))}
       </div>
 
-      {/* Step 1: Name & Education */}
       {step === 1 && (
         <div className="space-y-4">
           <div>
-            <h2 className="text-xl font-bold text-white">Your Academic Background</h2>
-            <p className="text-sm text-slate-400">
-              Help Switchback tailor guidance to your current stage.
-            </p>
+            <h2 className="text-lg font-bold text-zinc-50">Your Academic Background</h2>
+            <p className="text-xs text-zinc-400">Help Switchback tailor guidance to your current stage.</p>
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-slate-300">Your Name</label>
+            <label className="mb-1.5 block text-xs font-medium text-zinc-300">Your Name</label>
             <input
               type="text"
               placeholder="e.g. Vivek Sharma"
               value={profileData.name || ''}
               onChange={(e) => updateField('name', e.target.value)}
-              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white focus:border-indigo-500 focus:outline-none"
+              className="w-full rounded-lg border border-zinc-800 bg-[#09090b] px-3.5 py-2.5 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-blue-500 focus:outline-none"
             />
           </div>
 
           <div className="grid gap-4 sm:grid-cols-3">
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-slate-300">
-                Degree / Level
-              </label>
+              <label className="mb-1.5 block text-xs font-medium text-zinc-300">Degree / Level</label>
               <input
                 type="text"
-                placeholder="e.g. B.Tech, BCA, 12th"
+                placeholder="e.g. B.Tech, BCA"
                 value={profileData.education?.degree || ''}
                 onChange={(e) => updateEdu('degree', e.target.value)}
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white focus:border-indigo-500 focus:outline-none"
+                className="w-full rounded-lg border border-zinc-800 bg-[#09090b] px-3.5 py-2.5 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-blue-500 focus:outline-none"
               />
             </div>
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-slate-300">
-                Branch / Stream
-              </label>
+              <label className="mb-1.5 block text-xs font-medium text-zinc-300">Branch / Stream</label>
               <input
                 type="text"
                 placeholder="e.g. Computer Science"
                 value={profileData.education?.branch || ''}
                 onChange={(e) => updateEdu('branch', e.target.value)}
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white focus:border-indigo-500 focus:outline-none"
+                className="w-full rounded-lg border border-zinc-800 bg-[#09090b] px-3.5 py-2.5 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-blue-500 focus:outline-none"
               />
             </div>
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-slate-300">
-                Current Year
-              </label>
+              <label className="mb-1.5 block text-xs font-medium text-zinc-300">Current Year</label>
               <select
                 value={profileData.education?.year || ''}
                 onChange={(e) => updateEdu('year', e.target.value)}
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white focus:border-indigo-500 focus:outline-none"
+                className="w-full rounded-lg border border-zinc-800 bg-[#09090b] px-3.5 py-2.5 text-sm text-zinc-100 focus:border-blue-500 focus:outline-none"
               >
                 <option value="">Select Year</option>
                 <option value="1st Year">1st Year</option>
@@ -193,14 +151,11 @@ export default function MultiStepForm({ profileData, onChange, onComplete }) {
         </div>
       )}
 
-      {/* Step 2: Current Skills */}
       {step === 2 && (
         <div className="space-y-4">
           <div>
-            <h2 className="text-xl font-bold text-white">Your Current Skills</h2>
-            <p className="text-sm text-slate-400">
-              Select skills you already know and rate your proficiency.
-            </p>
+            <h2 className="text-lg font-bold text-zinc-50">Your Current Skills</h2>
+            <p className="text-xs text-zinc-400">Select skills you already know and rate your proficiency.</p>
           </div>
 
           <div className="flex flex-wrap gap-2">
@@ -213,10 +168,10 @@ export default function MultiStepForm({ profileData, onChange, onComplete }) {
                   key={skill}
                   type="button"
                   onClick={() => toggleSkill(skill)}
-                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold border transition ${
+                  className={`rounded-lg px-3 py-1.5 text-xs font-medium border transition cursor-pointer ${
                     selected
-                      ? 'border-indigo-500 bg-indigo-600/20 text-indigo-300'
-                      : 'border-slate-700 bg-slate-950 text-slate-400 hover:border-slate-500'
+                      ? 'border-blue-500/60 bg-blue-500/15 text-blue-300'
+                      : 'border-zinc-800 bg-[#09090b] text-zinc-400 hover:border-zinc-700'
                   }`}
                 >
                   {selected ? '✓ ' : '+ '}
@@ -232,40 +187,39 @@ export default function MultiStepForm({ profileData, onChange, onComplete }) {
               placeholder="Add another skill (e.g. Docker, TypeScript)"
               value={customSkill}
               onChange={(e) => setCustomSkill(e.target.value)}
-              className="flex-1 rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2 text-sm text-white focus:border-indigo-500 focus:outline-none"
+              className="flex-1 rounded-lg border border-zinc-800 bg-[#09090b] px-3.5 py-2 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-blue-500 focus:outline-none"
             />
             <select
               value={customLevel}
               onChange={(e) => setCustomLevel(e.target.value)}
-              className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
+              className="rounded-lg border border-zinc-800 bg-[#09090b] px-3 py-2 text-xs text-zinc-200"
             >
               <option value="Beginner">Beginner</option>
               <option value="Intermediate">Intermediate</option>
               <option value="Advanced">Advanced</option>
             </select>
-            <button
-              type="submit"
-              className="flex items-center gap-1 rounded-xl bg-slate-800 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-700"
-            >
-              <Plus className="h-4 w-4" /> Add
-            </button>
+            <Button type="submit" variant="secondary" size="sm">
+              <Plus className="h-3.5 w-3.5" /> Add
+            </Button>
           </form>
 
           {(profileData.skills || []).length > 0 && (
-            <div className="space-y-2 rounded-xl border border-slate-800 bg-slate-950 p-3.5">
-              <p className="text-xs font-semibold text-slate-400">Rate Selected Skills:</p>
+            <div className="space-y-2 rounded-lg border border-zinc-800 bg-[#09090b] p-3.5">
+              <p className="font-mono text-[11px] uppercase tracking-wider text-zinc-500">
+                Rate Selected Skills
+              </p>
               <div className="grid gap-2 sm:grid-cols-2">
                 {profileData.skills.map((s) => (
                   <div
                     key={s.name}
-                    className="flex items-center justify-between rounded-lg border border-slate-800 bg-slate-900 px-3 py-2"
+                    className="flex items-center justify-between rounded-lg border border-zinc-800 bg-[#111114] px-3 py-2"
                   >
-                    <span className="text-xs font-semibold text-white">{s.name}</span>
+                    <span className="text-xs font-medium text-zinc-100">{s.name}</span>
                     <div className="flex items-center gap-1.5">
                       <select
                         value={s.level}
                         onChange={(e) => setSkillLevel(s.name, e.target.value)}
-                        className="rounded border border-slate-700 bg-slate-950 px-2 py-0.5 text-xs text-indigo-300"
+                        className="rounded border border-zinc-800 bg-[#09090b] px-2 py-0.5 text-xs text-blue-400"
                       >
                         <option value="Beginner">Beginner</option>
                         <option value="Intermediate">Intermediate</option>
@@ -274,7 +228,7 @@ export default function MultiStepForm({ profileData, onChange, onComplete }) {
                       <button
                         type="button"
                         onClick={() => toggleSkill(s.name)}
-                        className="text-slate-500 hover:text-red-400"
+                        className="text-zinc-500 hover:text-red-400 cursor-pointer"
                       >
                         <X className="h-3.5 w-3.5" />
                       </button>
@@ -287,20 +241,17 @@ export default function MultiStepForm({ profileData, onChange, onComplete }) {
         </div>
       )}
 
-      {/* Step 3: Interests & Career Goal */}
       {step === 3 && (
         <div className="space-y-4">
           <div>
-            <h2 className="text-xl font-bold text-white">Interests &amp; Career Goal</h2>
-            <p className="text-sm text-slate-400">
-              Not sure yet? Select &ldquo;I&apos;m Not Sure&rdquo; and AI will guide you with today&apos;s trends.
+            <h2 className="text-lg font-bold text-zinc-50">Interests &amp; Career Goal</h2>
+            <p className="text-xs text-zinc-400">
+              Not sure yet? Pick &ldquo;I&apos;m Not Sure&rdquo; and AI will guide you with today&apos;s trends.
             </p>
           </div>
 
           <div>
-            <label className="mb-2 block text-xs font-semibold text-slate-300">
-              Tech Interests
-            </label>
+            <label className="mb-2 block text-xs font-medium text-zinc-300">Tech Interests</label>
             <div className="flex flex-wrap gap-2">
               {INTEREST_OPTIONS.map((item) => {
                 const active = (profileData.interests || []).includes(item);
@@ -309,10 +260,10 @@ export default function MultiStepForm({ profileData, onChange, onComplete }) {
                     key={item}
                     type="button"
                     onClick={() => toggleInterest(item)}
-                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold border transition ${
+                    className={`rounded-lg px-3 py-1.5 text-xs font-medium border transition cursor-pointer ${
                       active
-                        ? 'border-cyan-500 bg-cyan-500/20 text-cyan-200'
-                        : 'border-slate-700 bg-slate-950 text-slate-400 hover:border-slate-500'
+                        ? 'border-emerald-500/50 bg-emerald-500/15 text-emerald-300'
+                        : 'border-zinc-800 bg-[#09090b] text-zinc-400 hover:border-zinc-700'
                     }`}
                   >
                     {item}
@@ -323,13 +274,11 @@ export default function MultiStepForm({ profileData, onChange, onComplete }) {
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-slate-300">
-              Target Career Goal
-            </label>
+            <label className="mb-1.5 block text-xs font-medium text-zinc-300">Target Career Goal</label>
             <select
               value={profileData.careerGoal || 'undecided'}
               onChange={(e) => updateField('careerGoal', e.target.value)}
-              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white focus:border-indigo-500 focus:outline-none"
+              className="w-full rounded-lg border border-zinc-800 bg-[#09090b] px-3.5 py-2.5 text-sm text-zinc-100 focus:border-blue-500 focus:outline-none"
             >
               {CAREER_GOALS.map((g) => (
                 <option key={g.value} value={g.value}>
@@ -341,20 +290,20 @@ export default function MultiStepForm({ profileData, onChange, onComplete }) {
         </div>
       )}
 
-      {/* Step 4: Commitment & Learning Style */}
       {step === 4 && (
         <div className="space-y-4">
           <div>
-            <h2 className="text-xl font-bold text-white">Schedule &amp; Learning Preferences</h2>
-            <p className="text-sm text-slate-400">
+            <h2 className="text-lg font-bold text-zinc-50">Schedule &amp; Learning Preferences</h2>
+            <p className="text-xs text-zinc-400">
               So your roadmap and daily/weekly tasks match your real availability.
             </p>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-slate-300">
-                Weekly Study Hours: <span className="text-indigo-400">{profileData.weeklyHours || 10} hrs/week</span>
+              <label className="mb-1.5 block text-xs font-medium text-zinc-300">
+                Weekly Study Hours:{' '}
+                <span className="font-mono text-blue-400">{profileData.weeklyHours || 10} hrs/wk</span>
               </label>
               <input
                 type="range"
@@ -362,18 +311,16 @@ export default function MultiStepForm({ profileData, onChange, onComplete }) {
                 max={40}
                 value={profileData.weeklyHours || 10}
                 onChange={(e) => updateField('weeklyHours', Number(e.target.value))}
-                className="w-full accent-indigo-500"
+                className="w-full accent-blue-500"
               />
             </div>
 
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-slate-300">
-                Target Timeline
-              </label>
+              <label className="mb-1.5 block text-xs font-medium text-zinc-300">Target Timeline</label>
               <select
                 value={profileData.targetTimeline || '12 weeks'}
                 onChange={(e) => updateField('targetTimeline', e.target.value)}
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white"
+                className="w-full rounded-lg border border-zinc-800 bg-[#09090b] px-3.5 py-2.5 text-sm text-zinc-100"
               >
                 <option value="8 weeks">8 weeks (Intensive)</option>
                 <option value="12 weeks">12 weeks (Standard)</option>
@@ -385,13 +332,11 @@ export default function MultiStepForm({ profileData, onChange, onComplete }) {
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-slate-300">
-                Preferred Learning Style
-              </label>
+              <label className="mb-1.5 block text-xs font-medium text-zinc-300">Learning Style</label>
               <select
                 value={profileData.learningStyle || 'Mixed'}
                 onChange={(e) => updateField('learningStyle', e.target.value)}
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white"
+                className="w-full rounded-lg border border-zinc-800 bg-[#09090b] px-3.5 py-2.5 text-sm text-zinc-100"
               >
                 <option value="Hands-on Projects">Hands-on Projects</option>
                 <option value="Video Courses">Video Courses</option>
@@ -401,13 +346,11 @@ export default function MultiStepForm({ profileData, onChange, onComplete }) {
             </div>
 
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-slate-300">
-                Primary Objective
-              </label>
+              <label className="mb-1.5 block text-xs font-medium text-zinc-300">Primary Objective</label>
               <select
                 value={profileData.primaryObjective || 'Internship / Placement'}
                 onChange={(e) => updateField('primaryObjective', e.target.value)}
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white"
+                className="w-full rounded-lg border border-zinc-800 bg-[#09090b] px-3.5 py-2.5 text-sm text-zinc-100"
               >
                 <option value="Internship / Placement">Internship / Campus Placement</option>
                 <option value="First Tech Job">First Full-Time Tech Job</option>
@@ -419,33 +362,24 @@ export default function MultiStepForm({ profileData, onChange, onComplete }) {
         </div>
       )}
 
-      {/* Navigation Footer */}
-      <div className="mt-8 flex items-center justify-between border-t border-slate-800 pt-5">
-        <button
-          type="button"
+      <div className="mt-8 flex items-center justify-between border-t border-zinc-800/80 pt-5">
+        <Button
+          variant="outline"
+          size="sm"
           onClick={() => setStep((s) => Math.max(1, s - 1))}
           disabled={step === 1}
-          className="flex items-center gap-1.5 rounded-xl border border-slate-700 px-4 py-2 text-sm font-semibold text-slate-300 hover:bg-slate-800 disabled:opacity-40 transition"
         >
-          <ArrowLeft className="h-4 w-4" /> Previous
-        </button>
+          <ArrowLeft className="h-3.5 w-3.5" /> Previous
+        </Button>
 
         {step < 4 ? (
-          <button
-            type="button"
-            onClick={() => setStep((s) => s + 1)}
-            className="flex items-center gap-1.5 rounded-xl bg-indigo-600 px-5 py-2 text-sm font-semibold text-white hover:bg-indigo-500 transition"
-          >
+          <Button variant="accent" size="md" onClick={() => setStep((s) => s + 1)}>
             Next Step <ArrowRight className="h-4 w-4" />
-          </button>
+          </Button>
         ) : (
-          <button
-            type="button"
-            onClick={onComplete}
-            className="flex items-center gap-1.5 rounded-xl bg-emerald-600 px-5 py-2 text-sm font-semibold text-white hover:bg-emerald-500 transition"
-          >
+          <Button variant="emerald" size="md" onClick={onComplete}>
             Review Profile Summary <ArrowRight className="h-4 w-4" />
-          </button>
+          </Button>
         )}
       </div>
     </div>
