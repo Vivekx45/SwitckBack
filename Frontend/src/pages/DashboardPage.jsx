@@ -1,5 +1,15 @@
 import { useEffect, useState } from 'react';
-import { LogOut, Zap, MessageCircle, Loader2 } from 'lucide-react';
+import {
+  LogOut,
+  Zap,
+  MessageCircle,
+  Loader2,
+  LayoutDashboard,
+  Map,
+  FolderGit2,
+  Mic,
+  FileText,
+} from 'lucide-react';
 import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import ReadinessBanner from '../components/dashboard/ReadinessBanner';
@@ -10,9 +20,22 @@ import CalendarWidget from '../components/dashboard/CalendarWidget';
 import ActionWidgets from '../components/dashboard/ActionWidgets';
 import AIMentorQuickChat from '../components/dashboard/AIMentorQuickChat';
 import SkillQuizModal from '../components/dashboard/SkillQuizModal';
+import RoadmapView from '../components/dashboard/RoadmapView';
+import ProjectsView from '../components/dashboard/ProjectsView';
+import MockInterviewView from '../components/dashboard/MockInterviewView';
+import ResumeStudioView from '../components/dashboard/ResumeStudioView';
+
+const TABS = [
+  { id: 'overview', label: 'Overview', icon: LayoutDashboard },
+  { id: 'roadmap', label: 'Learning Roadmap', icon: Map },
+  { id: 'projects', label: 'Project Workshop', icon: FolderGit2 },
+  { id: 'interview', label: 'Mock Interview', icon: Mic },
+  { id: 'resume', label: 'Resume Studio', icon: FileText },
+];
 
 export default function DashboardPage() {
   const { user, logout } = useAuth();
+  const [activeTab, setActiveTab] = useState('overview');
   const [loading, setLoading] = useState(true);
   const [profile, setProfile] = useState(null);
   const [careerPlan, setCareerPlan] = useState(null);
@@ -34,7 +57,6 @@ export default function DashboardPage() {
         setActivityLog(res.data.activityLog);
         setRecentQuiz(res.data.recentQuiz);
 
-        // Automatically show AI Career Discovery if user was undecided
         const goal = res.data.profile?.careerGoal?.toLowerCase() || '';
         if (!goal || goal === 'undecided' || goal.includes('not sure')) {
           setShowDiscovery(true);
@@ -53,10 +75,10 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 pb-16">
+    <div className="min-h-screen bg-slate-950 text-slate-100 pb-20">
       {/* Top Navbar */}
       <header className="sticky top-0 z-40 border-b border-slate-800 bg-slate-950/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-3.5">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-6 py-3.5">
           <div className="flex items-center gap-2.5">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 to-cyan-500">
               <Zap className="h-4 w-4 text-white" />
@@ -88,45 +110,97 @@ export default function DashboardPage() {
             </button>
           </div>
         </div>
+
+        {/* Navigation Tabs */}
+        <div className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-6 pb-2.5">
+          {TABS.map((t) => {
+            const Icon = t.icon;
+            const active = activeTab === t.id;
+            return (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => setActiveTab(t.id)}
+                className={`flex shrink-0 items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition ${
+                  active
+                    ? 'bg-indigo-600 text-white shadow'
+                    : 'text-slate-400 hover:bg-slate-900 hover:text-white'
+                }`}
+              >
+                <Icon className="h-3.5 w-3.5" />
+                {t.label}
+              </button>
+            );
+          })}
+        </div>
       </header>
 
       {/* Main Content */}
       <main className="mx-auto max-w-7xl space-y-6 px-6 pt-6">
-        <ReadinessBanner
-          user={user}
-          careerPlan={careerPlan}
-          activityLog={activityLog}
-          recentQuiz={recentQuiz}
-          onStartQuiz={() => setQuizOpen(true)}
-          onToggleDiscovery={() => setShowDiscovery((s) => !s)}
-        />
+        {activeTab === 'overview' && (
+          <>
+            <ReadinessBanner
+              user={user}
+              careerPlan={careerPlan}
+              activityLog={activityLog}
+              recentQuiz={recentQuiz}
+              onStartQuiz={() => setQuizOpen(true)}
+              onToggleDiscovery={() => setShowDiscovery((s) => !s)}
+            />
 
-        {showDiscovery && (
-          <CareerDiscoveryPanel
-            careerPlan={careerPlan}
-            onRoleLocked={(newProfile, newPlan) => {
-              setProfile(newProfile);
-              setCareerPlan(newPlan);
-            }}
+            {showDiscovery && (
+              <CareerDiscoveryPanel
+                careerPlan={careerPlan}
+                onRoleLocked={(newProfile, newPlan) => {
+                  setProfile(newProfile);
+                  setCareerPlan(newPlan);
+                }}
+              />
+            )}
+
+            <ActionWidgets
+              careerPlan={careerPlan}
+              activityLog={activityLog}
+              onOpenMentor={() => setMentorOpen(true)}
+              onNavigateTab={setActiveTab}
+            />
+
+            <SkillRadarAndGaps careerPlan={careerPlan} />
+
+            <div className="grid gap-6 lg:grid-cols-12">
+              <div className="lg:col-span-8">
+                <DailyWeeklyTasks tasks={tasks} setTasks={setTasks} />
+              </div>
+              <div className="lg:col-span-4">
+                <CalendarWidget tasks={tasks} />
+              </div>
+            </div>
+          </>
+        )}
+
+        {activeTab === 'roadmap' && <RoadmapView />}
+
+        {activeTab === 'projects' && <ProjectsView />}
+
+        {activeTab === 'interview' && (
+          <MockInterviewView
+            onInterviewFinished={(score) =>
+              setActivityLog((prev) => ({
+                ...(prev || {}),
+                mockInterviewsCompleted: (prev?.mockInterviewsCompleted || 0) + 1,
+                lastInterviewScore: score,
+              }))
+            }
           />
         )}
 
-        <ActionWidgets
-          careerPlan={careerPlan}
-          activityLog={activityLog}
-          onOpenMentor={() => setMentorOpen(true)}
-        />
-
-        <SkillRadarAndGaps careerPlan={careerPlan} />
-
-        <div className="grid gap-6 lg:grid-cols-12">
-          <div className="lg:col-span-8">
-            <DailyWeeklyTasks tasks={tasks} setTasks={setTasks} />
-          </div>
-          <div className="lg:col-span-4">
-            <CalendarWidget tasks={tasks} />
-          </div>
-        </div>
+        {activeTab === 'resume' && (
+          <ResumeStudioView
+            onScoreUpdated={(score) =>
+              setActivityLog((prev) => ({ ...(prev || {}), resumeScore: score }))
+            }
+          />
+        )}
       </main>
 
       {/* Floating AI Mentor Trigger */}

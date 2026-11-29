@@ -5,6 +5,10 @@ const CareerPlan = require('./models/CareerPlan');
 const SkillQuiz = require('./models/SkillQuiz');
 const RoadmapTask = require('./models/RoadmapTask');
 const ActivityLog = require('./models/ActivityLog');
+const LearningRoadmap = require('./models/LearningRoadmap');
+const ProjectItem = require('./models/ProjectItem');
+const InterviewSession = require('./models/InterviewSession');
+const ResumeReport = require('./models/ResumeReport');
 
 module.exports = {
   connectDB,
@@ -15,4 +19,8 @@ module.exports = {
   SkillQuiz,
   RoadmapTask,
   ActivityLog,
+  LearningRoadmap,
+  ProjectItem,
+  InterviewSession,
+  ResumeReport,
 };

@@ -1,6 +1,11 @@
-import { FileText, Mic, Zap, TrendingUp, Lock } from 'lucide-react';
+import { FileText, Mic, Zap, TrendingUp, ArrowRight } from 'lucide-react';
 
-export default function ActionWidgets({ careerPlan, activityLog, onOpenMentor }) {
+export default function ActionWidgets({
+  careerPlan,
+  activityLog,
+  onOpenMentor,
+  onNavigateTab,
+}) {
   const resumeScore = activityLog?.resumeScore || 45;
   const interviewsDone = activityLog?.mockInterviewsCompleted || 0;
 
@@ -25,43 +30,60 @@ export default function ActionWidgets({ careerPlan, activityLog, onOpenMentor })
       </div>
 
       {/* Resume Score Widget */}
-      <div className="rounded-2xl border border-slate-800 bg-slate-900 p-5 shadow-lg">
-        <div className="mb-2 flex items-center justify-between">
-          <span className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-300">
-            <FileText className="h-4 w-4" /> Resume Score
-          </span>
-          <span className="rounded bg-slate-800 px-2 py-0.5 text-[10px] font-semibold text-slate-400">
-            Baseline
-          </span>
+      <div className="flex flex-col justify-between rounded-2xl border border-slate-800 bg-slate-900 p-5 shadow-lg">
+        <div>
+          <div className="mb-2 flex items-center justify-between">
+            <span className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-300">
+              <FileText className="h-4 w-4" /> Resume Score
+            </span>
+            <span className="rounded bg-slate-800 px-2 py-0.5 text-[10px] font-semibold text-slate-400">
+              ATS Check
+            </span>
+          </div>
+          <div className="mt-1 flex items-baseline gap-1.5">
+            <span className="text-3xl font-extrabold text-white">{resumeScore}</span>
+            <span className="text-xs text-slate-500">/ 100</span>
+          </div>
+          <p className="mt-1.5 text-xs text-slate-400">
+            Analyze or auto-generate your ATS resume.
+          </p>
         </div>
-        <div className="mt-1 flex items-baseline gap-1.5">
-          <span className="text-3xl font-extrabold text-white">{resumeScore}</span>
-          <span className="text-xs text-slate-500">/ 100</span>
-        </div>
-        <p className="mt-2 text-xs text-slate-400">
-          Tip: Add 2 deployed projects &amp; quantify impact to reach 80+.
-        </p>
+
+        <button
+          type="button"
+          onClick={() => onNavigateTab?.('resume')}
+          className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-cyan-400 hover:underline"
+        >
+          Open Resume Studio <ArrowRight className="h-3.5 w-3.5" />
+        </button>
       </div>
 
       {/* Mock Interview Widget */}
-      <div className="rounded-2xl border border-slate-800 bg-slate-900 p-5 shadow-lg">
-        <div className="mb-2 flex items-center justify-between">
-          <span className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-300">
-            <Mic className="h-4 w-4" /> Mock Interview
-          </span>
-          <span className="inline-flex items-center gap-1 rounded bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
-            {interviewsDone} Completed
-          </span>
+      <div className="flex flex-col justify-between rounded-2xl border border-slate-800 bg-slate-900 p-5 shadow-lg">
+        <div>
+          <div className="mb-2 flex items-center justify-between">
+            <span className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-300">
+              <Mic className="h-4 w-4" /> Mock Interview
+            </span>
+            <span className="inline-flex items-center gap-1 rounded bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
+              {interviewsDone} Done
+            </span>
+          </div>
+          <p className="mt-1 text-sm font-semibold text-white">
+            Role Prep: {careerPlan?.targetRole || 'Tech Role'}
+          </p>
+          <p className="mt-1 text-xs text-slate-400">
+            Practice Technical &amp; HR rounds with AI feedback.
+          </p>
         </div>
-        <p className="mt-1 text-sm font-semibold text-white">
-          Role Prep: {careerPlan?.targetRole || 'Tech Role'}
-        </p>
-        <p className="mt-1.5 text-xs text-slate-400">
-          Recommended after reaching 60%+ Readiness Score.
-        </p>
-        <div className="mt-3 inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500">
-          <Lock className="h-3 w-3" /> Full Interview Suite (Phase 2)
-        </div>
+
+        <button
+          type="button"
+          onClick={() => onNavigateTab?.('interview')}
+          className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-emerald-400 hover:underline"
+        >
+          Start Mock Interview <ArrowRight className="h-3.5 w-3.5" />
+        </button>
       </div>
 
       {/* Industry Trend Pulse */}

@@ -6,6 +6,10 @@ const authRoutes = require('./routes/authRoutes');
 const onboardingRoutes = require('./routes/onboardingRoutes');
 const dashboardRoutes = require('./routes/dashboardRoutes');
 const quizRoutes = require('./routes/quizRoutes');
+const roadmapRoutes = require('./routes/roadmapRoutes');
+const projectRoutes = require('./routes/projectRoutes');
+const interviewRoutes = require('./routes/interviewRoutes');
+const resumeRoutes = require('./routes/resumeRoutes');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -28,6 +32,10 @@ app.use('/api/auth', authRoutes);
 app.use('/api/onboarding', onboardingRoutes);
 app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/quiz', quizRoutes);
+app.use('/api/roadmap', roadmapRoutes);
+app.use('/api/projects', projectRoutes);
+app.use('/api/interview', interviewRoutes);
+app.use('/api/resume', resumeRoutes);
 
 // Start server immediately and connect/auto-retry MongoDB Atlas
 app.listen(PORT, () => {
