@@ -9,8 +9,11 @@ function AppRoutes() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-950 text-slate-400">
-        Loading Switchback...
+      <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-[#09090b] text-zinc-400">
+        <div className="h-6 w-6 animate-spin rounded-full border-2 border-zinc-800 border-t-zinc-200" />
+        <span className="font-mono text-xs tracking-wider text-zinc-500">
+          LOADING SWITCHBACK...
+        </span>
       </div>
     );
   }
