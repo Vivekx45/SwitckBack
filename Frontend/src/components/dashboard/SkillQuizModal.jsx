@@ -10,12 +10,14 @@ export default function SkillQuizModal({ isOpen, onClose, onQuizComplete }) {
   const [answers, setAnswers] = useState({});
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState(null);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     if (!isOpen) return;
     setLoading(true);
     setResult(null);
     setAnswers({});
+    setError('');
 
     api
       .post('/quiz/generate')
@@ -24,6 +26,7 @@ export default function SkillQuizModal({ isOpen, onClose, onQuizComplete }) {
         setTargetRole(res.data.targetRole);
         setQuestions(res.data.questions || []);
       })
+      .catch((err) => setError(err.friendlyMessage || 'Could not load quiz questions.'))
       .finally(() => setLoading(false));
   }, [isOpen]);
 
@@ -31,6 +34,7 @@ export default function SkillQuizModal({ isOpen, onClose, onQuizComplete }) {
 
   const handleSubmit = async () => {
     setSubmitting(true);
+    setError('');
     try {
       const answerArray = questions.map((_, idx) =>
         typeof answers[idx] === 'number' ? answers[idx] : -1
@@ -40,6 +44,8 @@ export default function SkillQuizModal({ isOpen, onClose, onQuizComplete }) {
       if (res.data.careerPlan) {
         onQuizComplete(res.data.careerPlan, res.data.scorePercent);
       }
+    } catch (err) {
+      setError(err.friendlyMessage || 'Failed to grade quiz. Please try again.');
     } finally {
       setSubmitting(false);
     }
@@ -65,6 +71,12 @@ export default function SkillQuizModal({ isOpen, onClose, onQuizComplete }) {
             </p>
           </div>
         </div>
+
+        {error && (
+          <div className="mb-4 rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-2.5 text-xs text-red-300">
+            {error}
+          </div>
+        )}
 
         {loading ? (
           <div className="flex flex-col items-center justify-center py-14 text-sm text-slate-400">

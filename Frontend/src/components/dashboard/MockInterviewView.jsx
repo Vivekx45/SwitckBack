@@ -9,16 +9,23 @@ export default function MockInterviewView({ onInterviewFinished }) {
   const [answer, setAnswer] = useState('');
   const [starting, setStarting] = useState(false);
   const [sending, setSending] = useState(false);
+  const [error, setError] = useState('');
 
   useEffect(() => {
-    api.get('/interview/history').then((res) => setHistory(res.data.sessions || []));
+    api
+      .get('/interview/history')
+      .then((res) => setHistory(res.data.sessions || []))
+      .catch(() => {});
   }, []);
 
   const handleStart = async () => {
     setStarting(true);
+    setError('');
     try {
       const res = await api.post('/interview/start', { interviewType });
       setSession(res.data.session);
+    } catch (err) {
+      setError(err.friendlyMessage || 'Failed to start mock interview.');
     } finally {
       setStarting(false);
     }
@@ -28,6 +35,7 @@ export default function MockInterviewView({ onInterviewFinished }) {
     e.preventDefault();
     if (!answer.trim() || !session || sending) return;
     setSending(true);
+    setError('');
     try {
       const res = await api.post('/interview/respond', {
         sessionId: session._id,
@@ -40,6 +48,8 @@ export default function MockInterviewView({ onInterviewFinished }) {
         setHistory((prev) => [res.data.session, ...prev]);
         onInterviewFinished?.(res.data.session.overallScore);
       }
+    } catch (err) {
+      setError(err.friendlyMessage || 'Failed to evaluate answer. Please try again.');
     } finally {
       setSending(false);
     }
@@ -81,6 +91,12 @@ export default function MockInterviewView({ onInterviewFinished }) {
             </button>
           </div>
         </div>
+
+        {error && (
+          <div className="mb-4 rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-2.5 text-xs text-red-300">
+            {error}
+          </div>
+        )}
 
         {!session ? (
           <div className="rounded-xl border border-slate-800 bg-slate-950 p-10 text-center">

@@ -6,27 +6,36 @@ export default function RoadmapView() {
   const [roadmap, setRoadmap] = useState(null);
   const [loading, setLoading] = useState(true);
   const [regenerating, setRegenerating] = useState(false);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     api
       .get('/roadmap')
       .then((res) => setRoadmap(res.data.roadmap))
+      .catch((err) => setError(err.friendlyMessage || 'Failed to load roadmap.'))
       .finally(() => setLoading(false));
   }, []);
 
   const handleRegenerate = async () => {
     setRegenerating(true);
+    setError('');
     try {
       const res = await api.post('/roadmap/generate');
       setRoadmap(res.data.roadmap);
+    } catch (err) {
+      setError(err.friendlyMessage || 'Failed to regenerate roadmap.');
     } finally {
       setRegenerating(false);
     }
   };
 
   const handleToggle = async (wIdx, tIdx) => {
-    const res = await api.patch(`/roadmap/toggle/${wIdx}/${tIdx}`);
-    setRoadmap(res.data.roadmap);
+    try {
+      const res = await api.patch(`/roadmap/toggle/${wIdx}/${tIdx}`);
+      setRoadmap(res.data.roadmap);
+    } catch (err) {
+      setError(err.friendlyMessage || 'Failed to update topic.');
+    }
   };
 
   if (loading) {
@@ -44,6 +53,11 @@ export default function RoadmapView() {
 
   return (
     <div className="space-y-6">
+      {error && (
+        <div className="rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-xs text-red-300">
+          {error}
+        </div>
+      )}
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-800 bg-slate-900 p-6">
         <div>

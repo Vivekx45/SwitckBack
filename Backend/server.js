@@ -1,7 +1,14 @@
 require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
-const { connectDB } = require('../Database');
+const { connectDB, mongoose } = require('../Database');
+const { requireDB, notFound, errorHandler } = require('./middleware/errorMiddleware');
+const {
+  securityHeaders,
+  createRateLimiter,
+  requestLogger,
+} = require('./middleware/securityMiddleware');
+
 const authRoutes = require('./routes/authRoutes');
 const onboardingRoutes = require('./routes/onboardingRoutes');
 const dashboardRoutes = require('./routes/dashboardRoutes');
@@ -14,28 +21,42 @@ const resumeRoutes = require('./routes/resumeRoutes');
 const app = express();
 const PORT = process.env.PORT || 5000;
 
+// Core security, logging, rate limiting, and body parsing middleware
+app.use(securityHeaders);
 app.use(
   cors({
     origin: process.env.CLIENT_URL || 'http://localhost:5173',
     credentials: true,
   })
 );
-app.use(express.json());
+app.use(express.json({ limit: '1mb' }));
+app.use(requestLogger);
+app.use('/api', createRateLimiter({ windowMs: 60_000, max: 180 }));
 
-// Health check
+// Health check (always available even while DB reconnects)
 app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok', app: 'Switchback API', timestamp: new Date().toISOString() });
+  const dbReady = mongoose.connection.readyState === 1;
+  res.status(dbReady ? 200 : 503).json({
+    status: dbReady ? 'ok' : 'degraded',
+    dbConnected: dbReady,
+    app: 'Switchback API',
+    timestamp: new Date().toISOString(),
+  });
 });
 
-// Routes
-app.use('/api/auth', authRoutes);
-app.use('/api/onboarding', onboardingRoutes);
-app.use('/api/dashboard', dashboardRoutes);
-app.use('/api/quiz', quizRoutes);
-app.use('/api/roadmap', roadmapRoutes);
-app.use('/api/projects', projectRoutes);
-app.use('/api/interview', interviewRoutes);
-app.use('/api/resume', resumeRoutes);
+// Guard all DB-backed API routes
+app.use('/api/auth', requireDB, authRoutes);
+app.use('/api/onboarding', requireDB, onboardingRoutes);
+app.use('/api/dashboard', requireDB, dashboardRoutes);
+app.use('/api/quiz', requireDB, quizRoutes);
+app.use('/api/roadmap', requireDB, roadmapRoutes);
+app.use('/api/projects', requireDB, projectRoutes);
+app.use('/api/interview', requireDB, interviewRoutes);
+app.use('/api/resume', requireDB, resumeRoutes);
+
+// 404 & Global Error Handling Middleware
+app.use(notFound);
+app.use(errorHandler);
 
 // Start server immediately and connect/auto-retry MongoDB Atlas
 app.listen(PORT, () => {
@@ -48,10 +69,19 @@ async function initDatabaseWithRetry() {
   } catch (err) {
     console.error('MongoDB Atlas connection failed:', err.message);
     console.error(
-      'ACTION REQUIRED: In MongoDB Atlas -> Network Access, add 0.0.0.0/0 (Allow Access from Anywhere) if your IP changed. Retrying in 5s...'
+      'ACTION REQUIRED: In MongoDB Atlas -> Network Access, add 0.0.0.0/0 (Allow Access from Anywhere). Retrying in 5s...'
     );
     setTimeout(initDatabaseWithRetry, 5000);
   }
 }
 
 initDatabaseWithRetry();
+
+// Prevent process crashes on unhandled rejections/exceptions
+process.on('unhandledRejection', (reason) => {
+  console.error('Unhandled Promise Rejection:', reason);
+});
+
+process.on('uncaughtException', (err) => {
+  console.error('Uncaught Exception:', err);
+});

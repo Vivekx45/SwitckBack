@@ -37,6 +37,7 @@ export default function DashboardPage() {
   const { user, logout } = useAuth();
   const [activeTab, setActiveTab] = useState('overview');
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
   const [profile, setProfile] = useState(null);
   const [careerPlan, setCareerPlan] = useState(null);
   const [tasks, setTasks] = useState([]);
@@ -61,6 +62,9 @@ export default function DashboardPage() {
         if (!goal || goal === 'undecided' || goal.includes('not sure')) {
           setShowDiscovery(true);
         }
+      })
+      .catch((err) => {
+        setLoadError(err.friendlyMessage || 'Failed to load dashboard data.');
       })
       .finally(() => setLoading(false));
   }, []);
@@ -137,6 +141,18 @@ export default function DashboardPage() {
 
       {/* Main Content */}
       <main className="mx-auto max-w-7xl space-y-6 px-6 pt-6">
+        {loadError && (
+          <div className="flex items-center justify-between rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-xs text-red-300">
+            <span>{loadError}</span>
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="rounded-lg bg-red-500/20 px-3 py-1 font-semibold text-white hover:bg-red-500/30"
+            >
+              Retry
+            </button>
+          </div>
+        )}
         {activeTab === 'overview' && (
           <>
             <ReadinessBanner

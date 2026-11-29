@@ -8,27 +8,36 @@ export default function ProjectsView() {
   const [refreshing, setRefreshing] = useState(false);
   const [expandedId, setExpandedId] = useState(null);
   const [githubInputs, setGithubInputs] = useState({});
+  const [error, setError] = useState('');
 
   useEffect(() => {
     api
       .get('/projects')
       .then((res) => setProjects(res.data.projects || []))
+      .catch((err) => setError(err.friendlyMessage || 'Failed to load projects.'))
       .finally(() => setLoading(false));
   }, []);
 
   const handleRefresh = async () => {
     setRefreshing(true);
+    setError('');
     try {
       const res = await api.post('/projects/generate');
       setProjects(res.data.projects || []);
+    } catch (err) {
+      setError(err.friendlyMessage || 'Failed to refresh projects.');
     } finally {
       setRefreshing(false);
     }
   };
 
   const handleUpdate = async (id, payload) => {
-    const res = await api.patch(`/projects/${id}`, payload);
-    setProjects((prev) => prev.map((p) => (p._id === id ? res.data.project : p)));
+    try {
+      const res = await api.patch(`/projects/${id}`, payload);
+      setProjects((prev) => prev.map((p) => (p._id === id ? res.data.project : p)));
+    } catch (err) {
+      setError(err.friendlyMessage || 'Failed to update project.');
+    }
   };
 
   if (loading) {
@@ -50,6 +59,11 @@ export default function ProjectsView() {
 
   return (
     <div className="space-y-6">
+      {error && (
+        <div className="rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-xs text-red-300">
+          {error}
+        </div>
+      )}
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-800 bg-slate-900 p-6">
         <div>
           <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-400">
