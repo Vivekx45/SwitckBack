@@ -24,7 +24,7 @@
 </video>
 
 * 🎬 **Direct Repo Video:** [`assets/switchback-demo.mp4`](./assets/switchback-demo.mp4) *(4.26 MB, 720p H.264)*
-* 🔗 **Google Drive Video Link (Optional Backup):** **[▶ Watch on Google Drive](PASTE_YOUR_GOOGLE_DRIVE_LINK_HERE)**
+* 🔗 **Google Drive Video Link (Mandatory per Guidelines):** **[▶ Watch on Google Drive](https://drive.google.com/file/d/1L-2v7mFvZb2iKkE856RNsGYsLZr5HPn1/view?usp=sharing)**
 
 ---
 
