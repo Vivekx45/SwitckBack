@@ -52,7 +52,7 @@ router.post('/select-role', protect, async (req, res) => {
     const profile = await Profile.findOneAndUpdate(
       { userId: req.user._id },
       { careerGoal: targetRole.trim() },
-      { new: true }
+      { returnDocument: 'after' }
     );
     if (!profile) {
       return res.status(404).json({ message: 'Profile not found' });
@@ -71,7 +71,7 @@ router.post('/select-role', protect, async (req, res) => {
         nextBestAction: aiPlan.nextBestAction || '',
         isFallback: Boolean(aiPlan.isFallback),
       },
-      { new: true }
+      { returnDocument: 'after' }
     );
 
     return res.json({ profile, careerPlan });
@@ -137,7 +137,7 @@ router.patch('/tasks/:id', protect, async (req, res) => {
     const log = await ActivityLog.findOneAndUpdate(
       { userId: req.user._id },
       { $set: { lastActiveDate: new Date() } },
-      { upsert: true, new: true }
+      { upsert: true, returnDocument: 'after' }
     );
 
     return res.json({ task, activityLog: log });

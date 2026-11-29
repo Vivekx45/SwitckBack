@@ -84,7 +84,7 @@ router.post('/complete', protect, async (req, res) => {
         targetTimeline,
         primaryObjective,
       },
-      { upsert: true, new: true, setDefaultsOnInsert: true }
+      { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true }
     );
 
     // Generate AI CareerPlan & Starter Tasks
@@ -103,7 +103,7 @@ router.post('/complete', protect, async (req, res) => {
         nextBestAction: aiPlan.nextBestAction || '',
         isFallback: Boolean(aiPlan.isFallback),
       },
-      { upsert: true, new: true, setDefaultsOnInsert: true }
+      { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true }
     );
 
     // Seed starter tasks if none exist yet
