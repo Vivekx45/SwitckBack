@@ -19,8 +19,12 @@
 
 > **Mandatory Hackathon Demo:** Watch Switchback live in action — from Landing & Demo ID login, Dual-Mode AI Chat Onboarding, "Where You Stand" Radar & 5-Min Skill Quiz, to Personalized Roadmaps, Project Workshop, ATS Resume Studio, and Live AI Mock Interviews.
 
-* 🔗 **Google Drive Video Link (Mandatory per Guidelines):** **[▶ Watch Live Working Demo on Google Drive](PASTE_YOUR_GOOGLE_DRIVE_LINK_HERE)**
-* 🎬 **Local Repo Video Preview (Optional):** [`assets/switchback-demo.mp4`](./assets/switchback-demo.mp4)
+<video src="./assets/switchback-demo.mp4" controls width="100%" poster="">
+  Your browser does not support embedded video. <a href="./assets/switchback-demo.mp4">Download / Watch Demo Video (MP4)</a>.
+</video>
+
+* 🎬 **Direct Repo Video:** [`assets/switchback-demo.mp4`](./assets/switchback-demo.mp4) *(4.26 MB, 720p H.264)*
+* 🔗 **Google Drive Video Link (Optional Backup):** **[▶ Watch on Google Drive](PASTE_YOUR_GOOGLE_DRIVE_LINK_HERE)**
 
 ---
 
