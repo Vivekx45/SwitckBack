@@ -1,0 +1,36 @@
+const mongoose = require('mongoose');
+
+const skillQuizSchema = new mongoose.Schema(
+  {
+    userId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      required: true,
+    },
+    targetRole: {
+      type: String,
+      default: 'General Tech',
+    },
+    questions: [
+      {
+        question: String,
+        options: [String],
+        correctIndex: Number,
+        skillTag: String,
+        explanation: String,
+        userAnswer: { type: Number, default: null },
+      },
+    ],
+    scorePercent: {
+      type: Number,
+      default: null,
+    },
+    completedAt: {
+      type: Date,
+      default: null,
+    },
+  },
+  { timestamps: true }
+);
+
+module.exports = mongoose.models.SkillQuiz || mongoose.model('SkillQuiz', skillQuizSchema);

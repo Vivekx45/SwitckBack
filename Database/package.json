@@ -1,0 +1,10 @@
+{
+  "name": "switchback-database",
+  "version": "1.0.0",
+  "description": "MongoDB Atlas connection and Mongoose schemas for Switchback",
+  "main": "index.js",
+  "type": "commonjs",
+  "dependencies": {
+    "mongoose": "^9.13.1"
+  }
+}
