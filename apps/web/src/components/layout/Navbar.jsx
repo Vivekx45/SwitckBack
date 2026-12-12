@@ -1,3 +1,4 @@
+import { ThemeToggle } from '../ui/ThemeToggle';
 import { useState } from 'react';
 import { ArrowUpRight, Menu, X } from 'lucide-react';
 import { BrandLogo } from './BrandLogo';
@@ -12,6 +13,7 @@ export function Navbar({ onOpenAuth }) {
       <a href="#" aria-label="Switchback home"><BrandLogo /></a>
       <nav aria-label="Main" className="hidden gap-9 text-sm md:flex">{navigation}</nav>
       <div className="flex items-center gap-2">
+        <ThemeToggle />
         <Button size="sm" onClick={() => onOpenAuth('user')}>Sign in <ArrowUpRight size={15}/></Button>
         <Button size="icon" variant="ghost" aria-label="Toggle menu" aria-expanded={open} className="md:hidden" onClick={() => setOpen(!open)}>{open ? <X/> : <Menu/>}</Button>
       </div>

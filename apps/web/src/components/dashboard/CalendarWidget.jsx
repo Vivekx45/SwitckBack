@@ -58,7 +58,7 @@ export default function CalendarWidget({ tasks }) {
               onClick={() => setSelectedDay(day)}
               className={`relative flex h-8 items-center justify-center rounded-lg font-mono text-xs transition cursor-pointer ${
                 isSelected
-                  ? 'bg-pine text-white'
+                  ? 'bg-pine text-on-accent'
                   : isToday
                   ? 'border border-pine/50 text-pine'
                   : 'text-ink hover:bg-wash'

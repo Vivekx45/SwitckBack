@@ -4,21 +4,32 @@
   --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
   --font-serif: 'Newsreader', Georgia, serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
-  --color-paper: #fbf9f4;
-  --color-panel: #fffef9;
-  --color-ink: #233d32;
-  --color-pine: #305842;
-  --color-muted: #58685e;
-  --color-line: #cfd5c8;
-  --color-wash: #edf0e6;
-  --color-clay: #a54b2c;
+  --color-paper: light-dark(#fbf9f4, #151c19);
+  --color-panel: light-dark(#fffef9, #1d2822);
+  --color-ink: light-dark(#233d32, #e6ece4);
+  --color-pine: light-dark(#305842, #aed1ae);
+  --color-muted: light-dark(#58685e, #b0bdb0);
+  --color-line: light-dark(#cfd5c8, #425247);
+  --color-wash: light-dark(#edf0e6, #28342c);
+  --color-clay: light-dark(#a54b2c, #eba682);
+}
+@theme {
+  --color-on-accent: light-dark(#fff, #17241b);
+  --color-clay-hover: light-dark(#803b25, #f2bb9e);
+  --color-sage-tint: light-dark(#e3ebdc, #334537);
+  --color-sand-tint: light-dark(#f1e6d6, #443a2f);
+  --color-mist-tint: light-dark(#e3eae9, #30423e);
+  --color-error: light-dark(#991b1b, #ffa89c);
+  --color-warning: light-dark(#92400e, #eec38d);
 }
 @layer base {
-  html { scroll-padding-top: 5rem; color-scheme: light; }
+  html { scroll-padding-top: 5rem; color-scheme: light dark; }
+  html[data-theme="light"] { color-scheme: light; }
+  html[data-theme="dark"] { color-scheme: dark; }
   body { background: var(--color-paper); color: var(--color-ink); font-family: var(--font-sans); }
   button:not(:disabled), summary { cursor: pointer; }
   :focus-visible { outline: 2px solid var(--color-pine); outline-offset: 3px; }
-  ::selection { background: #d4dfca; color: var(--color-ink); }
+  ::selection { background: light-dark(#d4dfca, #3c5845); color: var(--color-ink); }
 }
 @layer components {
   .page-width { width: min(100% - 2.5rem, 76rem); margin-inline: auto; }

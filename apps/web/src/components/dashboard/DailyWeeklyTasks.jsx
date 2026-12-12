@@ -70,7 +70,7 @@ export default function DailyWeeklyTasks({ tasks, setTasks }) {
               type="button"
               onClick={() => setFilter(tab)}
               className={`rounded-md px-2.5 py-1 text-xs font-medium capitalize transition cursor-pointer ${
-                filter === tab ? 'bg-pine text-white' : 'text-muted hover:text-ink'
+                filter === tab ? 'bg-pine text-on-accent' : 'text-muted hover:text-ink'
               }`}
             >
               {tab}
@@ -86,7 +86,7 @@ export default function DailyWeeklyTasks({ tasks, setTasks }) {
         />
       </div>
 
-      {error && <p role="alert" className="mb-3 text-sm text-red-800">{error}</p>}
+      {error && <p role="alert" className="mb-3 text-sm text-error">{error}</p>}
       <form onSubmit={handleAdd} className="mb-4 flex flex-wrap gap-2">
         <input
           type="text"
@@ -142,7 +142,7 @@ export default function DailyWeeklyTasks({ tasks, setTasks }) {
                 <button
                   type="button"
                   onClick={() => handleDelete(t._id)}
-                  className="text-muted hover:text-red-800 transition cursor-pointer"
+                  className="text-muted hover:text-error transition cursor-pointer"
                   aria-label="Delete task"
                 >
                   <Trash2 className="h-3.5 w-3.5" />

@@ -68,7 +68,7 @@ export default function SkillQuizModal({ isOpen, onClose, onQuizComplete }) {
         </div>
 
         {error && (
-          <div role="alert" className="mb-4 rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-2.5 text-xs text-red-800">
+          <div role="alert" className="mb-4 rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-2.5 text-xs text-error">
             {error}
           </div>
         )}
@@ -97,7 +97,7 @@ export default function SkillQuizModal({ isOpen, onClose, onQuizComplete }) {
                     {f.isCorrect ? (
                       <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-pine" />
                     ) : (
-                      <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-800" />
+                      <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-error" />
                     )}
                     <div>
                       <p className="font-semibold text-ink">Q{idx + 1}. {f.question}</p>

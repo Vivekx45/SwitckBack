@@ -1,3 +1,4 @@
+import { ThemeToggle } from '../components/ui/ThemeToggle';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import {
   LogOut,
@@ -95,8 +96,9 @@ export default function DashboardPage() {
           </div>
 
           <div className="flex items-center gap-2.5">
-            <Button variant="secondary" size="sm" onClick={() => setMentorOpen(true)}>
-              <MessageCircle className="h-3.5 w-3.5 text-pine" /> AI Mentor
+            <ThemeToggle />
+            <Button variant="secondary" size="sm" aria-label="AI Mentor" onClick={() => setMentorOpen(true)}>
+              <MessageCircle className="h-3.5 w-3.5 text-pine" /> <span className="hidden sm:inline">AI Mentor</span>
             </Button>
             <Button variant="outline" size="sm" aria-label="Sign out" onClick={logout}>
               <LogOut className="h-3.5 w-3.5" />
@@ -122,7 +124,7 @@ export default function DashboardPage() {
         <main id="workspace" className="min-w-0 space-y-5">
           {activeTab !== 'overview' && <h1 className="display text-4xl sm:text-5xl">{TABS.find(tab => tab.id === activeTab)?.label}</h1>}
         {loadError && (
-          <div className="flex items-center justify-between rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-3 text-xs text-red-800">
+          <div className="flex items-center justify-between rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-3 text-xs text-error">
             <span>{loadError}</span>
             <Button variant="secondary" size="sm" onClick={() => window.location.reload()}>
               Retry

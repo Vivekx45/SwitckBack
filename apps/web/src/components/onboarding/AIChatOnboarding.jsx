@@ -93,7 +93,7 @@ export default function AIChatOnboarding({ profileData, onChange, onComplete }) 
             <div
               className={`max-w-[80%] rounded-lg px-3.5 py-2.5 text-xs leading-relaxed ${
                 m.role === 'user'
-                  ? 'bg-pine text-white'
+                  ? 'bg-pine text-on-accent'
                   : 'border border-line bg-panel text-ink'
               }`}
             >

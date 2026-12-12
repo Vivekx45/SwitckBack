@@ -82,7 +82,7 @@ export default function ActionWidgets({
       </div>
 
       <div className="panel p-5">
-        <div className="mb-2 flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-amber-800">
+        <div className="mb-2 flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-warning">
           <Map className="size-4"/> Learning roadmap
         </div>
         <p className="text-sm leading-relaxed text-muted">Review this week’s milestones and mark your practice tasks complete.</p>

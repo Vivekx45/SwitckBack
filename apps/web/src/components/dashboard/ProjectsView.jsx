@@ -52,7 +52,7 @@ export default function ProjectsView() {
 
   const diffBadge = (d) => {
     if (d === 'Beginner') return 'bg-pine/10 text-pine border-pine/30';
-    if (d === 'Intermediate') return 'bg-amber-500/10 text-amber-800 border-amber-500/30';
+    if (d === 'Intermediate') return 'bg-amber-500/10 text-warning border-amber-500/30';
     return 'bg-pine/10 text-pine border-pine/30';
   };
 
@@ -61,7 +61,7 @@ export default function ProjectsView() {
   return (
     <div className="space-y-5">
       {error && (
-        <div className="rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-3 text-xs text-red-800">
+        <div className="rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-3 text-xs text-error">
           {error}
         </div>
       )}
@@ -154,7 +154,7 @@ export default function ProjectsView() {
                         onClick={() => handleUpdate(p._id, { status: st })}
                         className={`rounded-md px-2.5 py-1 text-[11px] font-medium capitalize transition cursor-pointer ${
                           p.status === st
-                            ? 'bg-pine text-white'
+                            ? 'bg-pine text-on-accent'
                             : 'border border-line bg-paper text-muted hover:text-ink'
                         }`}
                       >

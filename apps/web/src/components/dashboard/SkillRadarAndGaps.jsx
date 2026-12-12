@@ -16,8 +16,8 @@ export default function SkillRadarAndGaps({ careerPlan }) {
   const gaps = careerPlan?.skillGaps || [];
 
   const priorityBadge = (p) => {
-    if (p === 'High') return 'bg-red-500/10 text-red-800 border-red-500/30';
-    if (p === 'Medium') return 'bg-amber-500/10 text-amber-800 border-amber-500/30';
+    if (p === 'High') return 'bg-red-500/10 text-error border-red-500/30';
+    if (p === 'Medium') return 'bg-amber-500/10 text-warning border-amber-500/30';
     return 'bg-wash text-ink border-line';
   };
 
@@ -32,15 +32,15 @@ export default function SkillRadarAndGaps({ careerPlan }) {
         <div className="mt-4 h-64 w-full">
           <ResponsiveContainer width="100%" height="100%">
             <RadarChart cx="50%" cy="50%" outerRadius="72%" data={radarData}>
-              <PolarGrid stroke="#cfd5c8" />
-              <PolarAngleAxis dataKey="domain" tick={{ fill: '#58685e', fontSize: 11 }} />
+              <PolarGrid stroke="var(--color-line)" />
+              <PolarAngleAxis dataKey="domain" tick={{ fill: 'var(--color-muted)', fontSize: 11 }} />
               <PolarRadiusAxis angle={30} domain={[0, 100]} tick={false} axisLine={false} />
-              <Radar name="You" dataKey="current" stroke="#305842" fill="#305842" fillOpacity={0.4} />
-              <Radar name="Benchmark" dataKey="benchmark" stroke="#a54b2c" fill="#a54b2c" fillOpacity={0.15} />
+              <Radar name="You" dataKey="current" stroke="var(--color-pine)" fill="var(--color-pine)" fillOpacity={0.4} />
+              <Radar name="Benchmark" dataKey="benchmark" stroke="var(--color-clay)" fill="var(--color-clay)" fillOpacity={0.15} />
               <Tooltip
                 contentStyle={{
-                  backgroundColor: '#fffef9',
-                  borderColor: '#cfd5c8',
+                  backgroundColor: 'var(--color-panel)',
+                  borderColor: 'var(--color-line)',
                   borderRadius: '8px',
                   fontSize: '12px',
                 }}
@@ -76,7 +76,7 @@ export default function SkillRadarAndGaps({ careerPlan }) {
         <div className="mb-4 flex items-center justify-between">
           <div>
             <h3 className="flex items-center gap-2 text-base font-semibold text-ink">
-              <AlertTriangle className="h-4 w-4 text-amber-800" />
+              <AlertTriangle className="h-4 w-4 text-warning" />
               AI-Identified Skill Gaps
             </h3>
             <p className="text-sm text-muted">

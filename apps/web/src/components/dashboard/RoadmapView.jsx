@@ -55,7 +55,7 @@ export default function RoadmapView() {
   return (
     <div className="space-y-5">
       {error && (
-        <div className="rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-3 text-xs text-red-800">
+        <div className="rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-3 text-xs text-error">
           {error}
         </div>
       )}

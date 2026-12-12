@@ -1,5 +1,7 @@
 # Development without Docker
 
+See the [environment reference](environment.md) for all API and browser settings.
+
 Use Node.js 24, pnpm, and a running MongoDB instance or Atlas cluster. Install the dependencies for all three packages from the repository root:
 
 ```sh

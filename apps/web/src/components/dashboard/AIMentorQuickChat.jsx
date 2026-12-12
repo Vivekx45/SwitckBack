@@ -61,7 +61,7 @@ export default function AIMentorQuickChat({ isOpen, onClose, targetRole }) {
             <div
               className={`max-w-[85%] rounded-lg px-3 py-2 leading-relaxed ${
                 m.role === 'user'
-                  ? 'bg-pine text-white'
+                  ? 'bg-pine text-on-accent'
                   : 'border border-line bg-panel text-ink'
               }`}
             >

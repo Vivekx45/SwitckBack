@@ -1,3 +1,4 @@
+import { ThemeToggle } from '../components/ui/ThemeToggle';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FileText, MessageSquareCode, ArrowLeft, LogOut } from 'lucide-react';
@@ -59,12 +60,13 @@ export default function OnboardingPage() {
           <BrandLogo size="sm" />
 
           <div className="flex items-center gap-3">
+            <ThemeToggle />
             <Badge variant={user?.accountType === 'demo' ? 'emerald' : 'neutral'} className="hidden max-w-64 truncate sm:inline-block">
               {user?.accountType === 'demo' ? `Demo: ${user?.demoId}` : user?.email}
             </Badge>
             {mode !== 'select' && (
-              <Button variant="secondary" size="sm" onClick={() => setMode('select')}>
-                <ArrowLeft className="h-3.5 w-3.5" /> Switch Mode
+              <Button variant="secondary" size="sm" aria-label="Switch mode" onClick={() => setMode('select')}>
+                <ArrowLeft className="h-3.5 w-3.5" /> <span className="hidden sm:inline">Switch Mode</span>
               </Button>
             )}
             <Button variant="outline" size="sm" aria-label="Sign out" onClick={logout}>
@@ -77,7 +79,7 @@ export default function OnboardingPage() {
 
       <main className="mx-auto max-w-4xl px-4 py-12 md:py-16 sm:px-6">
         {error && (
-          <div role="alert" className="mb-4 rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-3 text-xs text-red-800">
+          <div role="alert" className="mb-4 rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-3 text-xs text-error">
             {error}
           </div>
         )}

@@ -86,7 +86,7 @@ export default function MockInterviewView({ onInterviewFinished }) {
         </div>
 
         {error && (
-          <div role="alert" className="mb-4 rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-2.5 text-xs text-red-800">
+          <div role="alert" className="mb-4 rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-2.5 text-xs text-error">
             {error}
           </div>
         )}
@@ -120,7 +120,7 @@ export default function MockInterviewView({ onInterviewFinished }) {
                     <div
                       className={`max-w-[82%] rounded-lg px-3.5 py-2.5 text-xs leading-relaxed ${
                         m.role === 'candidate'
-                          ? 'bg-pine text-white'
+                          ? 'bg-pine text-on-accent'
                           : 'border border-line bg-panel text-ink'
                       }`}
                     >
@@ -134,7 +134,7 @@ export default function MockInterviewView({ onInterviewFinished }) {
                   </div>
 
                   {m.feedback && (
-                    <div className="ml-auto max-w-[82%] rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-[11px] text-amber-800">
+                    <div className="ml-auto max-w-[82%] rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-[11px] text-warning">
                       <strong>AI Feedback ({m.questionScore}/100):</strong> {m.feedback}
                     </div>
                   )}

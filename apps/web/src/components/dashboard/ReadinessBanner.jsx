@@ -21,7 +21,7 @@ export default function ReadinessBanner({
             <Badge variant="accent" className="font-mono">
               <Target className="h-3 w-3" /> {careerPlan?.targetRole || 'Exploring'}
             </Badge>
-            <Badge variant="neutral" className="font-mono text-amber-800 border-amber-500/30 bg-amber-500/10">
+            <Badge variant="neutral" className="font-mono text-warning border-amber-500/30 bg-amber-500/10">
               <Flame className="h-3 w-3" /> {streak} day streak
             </Badge>
             {recentQuiz && (

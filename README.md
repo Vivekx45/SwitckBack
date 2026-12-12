@@ -2,7 +2,7 @@
 
 A career planning workspace for students and early-career developers. Choose a target role, compare its requirements with your current skills, and turn the gaps into a weekly plan you can practice and track.
 
-[Quick start](#quick-start) · [Connect Gemini](#connect-gemini) · [Development guide](docs/development.md) · [Watch the walkthrough](https://drive.google.com/file/d/1L-2v7mFvZb2iKkE856RNsGYsLZr5HPn1/view?usp=sharing)
+[Quick start](#quick-start) · [Connect Gemini](#connect-gemini) · [Environment reference](docs/environment.md) · [Development guide](docs/development.md) · [Watch the walkthrough](https://drive.google.com/file/d/1L-2v7mFvZb2iKkE856RNsGYsLZr5HPn1/view?usp=sharing)
 
 ![Switchback landing page with an illustrated trail from career discovery to interview readiness](docs/media/landing.png)
 
@@ -17,6 +17,8 @@ docker compose up
 Open [Switchback on localhost:8080](http://localhost:8080). Select **Explore demo** and enter a demo ID, or create an account with email and password. Returning with the same demo ID opens your saved workspace.
 
 Compose starts MongoDB and generates the session-signing key automatically. You can try the app with built-in AI fallback responses before connecting a Gemini account.
+
+The appearance control in the header switches between light and dark. Switchback follows your device preference until you choose a theme, then remembers your choice in this browser.
 
 ## Connect Gemini
 
@@ -60,12 +62,7 @@ In Docker, Express serves the compiled web app and its API from the same origin.
 <details>
 <summary><strong>Configuration and common commands</strong></summary>
 
-| Setting | Use |
-| --- | --- |
-| `GOOGLE_CLIENT_ID` | Enable Google sign-in with a web OAuth client ID. Register `http://localhost:8080` as an authorized JavaScript origin and rebuild the frontend. |
-| `APP_PORT` | Change the website port from `8080`. Update the Google origin if you use Google sign-in. |
-| `JWT_SECRET` | Supply your own stable signing key in place of the automatically generated one. |
-| `COMPOSE_FILE` | On Linux hosts where Docker cannot create a `veth` pair, use `compose.yaml:compose.host.yaml`. This binds both services to loopback. MongoDB uses port `27093`, configurable with `LOCAL_MONGO_PORT`. |
+For every supported setting, including defaults and which file to edit, see the [environment reference](docs/environment.md).
 
 | Command | Purpose |
 | --- | --- |

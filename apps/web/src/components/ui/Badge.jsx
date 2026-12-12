@@ -9,7 +9,7 @@ const badgeVariants = cva(
         neutral: 'border-line bg-wash/90 text-ink',
         accent: 'border-pine/25 bg-pine/10 text-pine',
         emerald: 'border-pine/25 bg-pine/10 text-pine',
-        amber: 'border-amber-500/25 bg-amber-500/10 text-amber-800',
+        amber: 'border-amber-500/25 bg-amber-500/10 text-warning',
       },
     },
     defaultVariants: {

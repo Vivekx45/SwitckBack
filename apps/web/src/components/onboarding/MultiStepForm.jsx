@@ -79,7 +79,7 @@ export default function MultiStepForm({ profileData, onChange, onComplete }) {
             <div
               className={`flex h-7 w-7 items-center justify-center rounded-full font-mono text-xs font-bold transition ${
                 step >= num
-                  ? 'bg-pine text-white'
+                  ? 'bg-pine text-on-accent'
                   : 'border border-line bg-paper text-muted'
               }`}
             >
@@ -228,7 +228,7 @@ export default function MultiStepForm({ profileData, onChange, onComplete }) {
                       <button
                         type="button"
                         onClick={() => toggleSkill(s.name)}
-                        className="text-muted hover:text-red-800 cursor-pointer"
+                        className="text-muted hover:text-error cursor-pointer"
                       >
                         <X className="h-3.5 w-3.5" />
                       </button>
