@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import {
   LogOut,
   MessageCircle,
@@ -16,7 +16,7 @@ import { Button } from '../components/ui/Button';
 import { Badge } from '../components/ui/Badge';
 import ReadinessBanner from '../components/dashboard/ReadinessBanner';
 import CareerDiscoveryPanel from '../components/dashboard/CareerDiscoveryPanel';
-import SkillRadarAndGaps from '../components/dashboard/SkillRadarAndGaps';
+const SkillRadarAndGaps = lazy(() => import('../components/dashboard/SkillRadarAndGaps'));
 import DailyWeeklyTasks from '../components/dashboard/DailyWeeklyTasks';
 import CalendarWidget from '../components/dashboard/CalendarWidget';
 import ActionWidgets from '../components/dashboard/ActionWidgets';
@@ -73,16 +73,16 @@ export default function DashboardPage() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-[#09090b] text-xs text-zinc-400">
-        <Loader2 className="mb-3 h-7 w-7 animate-spin text-blue-500" />
-        Loading your Switchback Command Center...
+      <div className="flex min-h-screen flex-col items-center justify-center bg-paper text-sm text-muted">
+        <Loader2 className="mb-3 h-7 w-7 animate-spin text-pine" />
+        Opening your workspace…
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#09090b] text-zinc-100 pb-20">
-      <header className="sticky top-0 z-40 border-b border-zinc-800/80 bg-[#09090b]/90 backdrop-blur-md">
+    <div className="min-h-screen bg-paper text-ink pb-20">
+      <header className="sticky top-0 z-40 border-b border-line/80 bg-paper/90 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
           <div className="flex items-center gap-3">
             <BrandLogo size="sm" />
@@ -96,42 +96,33 @@ export default function DashboardPage() {
 
           <div className="flex items-center gap-2.5">
             <Button variant="secondary" size="sm" onClick={() => setMentorOpen(true)}>
-              <MessageCircle className="h-3.5 w-3.5 text-blue-400" /> AI Mentor
+              <MessageCircle className="h-3.5 w-3.5 text-pine" /> AI Mentor
             </Button>
-            <Button variant="outline" size="sm" onClick={logout}>
+            <Button variant="outline" size="sm" aria-label="Sign out" onClick={logout}>
               <LogOut className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Sign Out</span>
             </Button>
           </div>
         </div>
 
-        {/* Navigation Tabs */}
-        <div className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-4 pb-2.5 sm:px-6">
-          {TABS.map((t) => {
-            const Icon = t.icon;
-            const active = activeTab === t.id;
-            return (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => setActiveTab(t.id)}
-                className={`flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition cursor-pointer ${
-                  active
-                    ? 'bg-zinc-100 text-zinc-950 shadow-sm'
-                    : 'text-zinc-400 hover:bg-zinc-900 hover:text-zinc-100'
-                }`}
-              >
-                <Icon className="h-3.5 w-3.5" />
-                {t.label}
-              </button>
-            );
-          })}
-        </div>
       </header>
-
-      <main className="mx-auto max-w-7xl space-y-5 px-4 pt-6 sm:px-6">
+      <a href="#workspace" className="skip-link">Skip to workspace</a>
+      <div className="mx-auto grid max-w-[92rem] gap-5 px-4 sm:px-6 lg:grid-cols-[12rem_minmax(0,1fr)] lg:gap-8 lg:py-8">
+        <aside className="min-w-0 lg:border-r lg:border-line lg:pr-4">
+          <nav aria-label="Career workspace" className="flex gap-1 overflow-x-auto py-2 lg:sticky lg:top-24 lg:flex-col">
+            <p className="eyebrow mb-4 hidden px-3 lg:block">Your workspace</p>
+            {TABS.map(({id, label, icon: Icon}) => <button key={id} type="button"
+              aria-current={activeTab === id ? 'page' : undefined}
+              onClick={() => setActiveTab(id)}
+              className={`flex shrink-0 items-center gap-2.5 rounded-lg px-3 py-3 text-sm transition-colors ${activeTab === id ? 'bg-wash font-semibold text-pine' : 'text-muted hover:bg-wash'}`}>
+              <Icon size={17} />{label}
+            </button>)}
+          </nav>
+        </aside>
+        <main id="workspace" className="min-w-0 space-y-5">
+          {activeTab !== 'overview' && <h1 className="display text-4xl sm:text-5xl">{TABS.find(tab => tab.id === activeTab)?.label}</h1>}
         {loadError && (
-          <div className="flex items-center justify-between rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-3 text-xs text-red-300">
+          <div className="flex items-center justify-between rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-3 text-xs text-red-800">
             <span>{loadError}</span>
             <Button variant="secondary" size="sm" onClick={() => window.location.reload()}>
               Retry
@@ -167,7 +158,7 @@ export default function DashboardPage() {
               onNavigateTab={setActiveTab}
             />
 
-            <SkillRadarAndGaps careerPlan={careerPlan} />
+            <Suspense fallback={<p role="status">Loading skill benchmarks…</p>}><SkillRadarAndGaps careerPlan={careerPlan} /></Suspense>
 
             <div className="grid gap-5 lg:grid-cols-12">
               <div className="lg:col-span-8">
@@ -204,13 +195,14 @@ export default function DashboardPage() {
           />
         )}
       </main>
+      </div>
 
       {!mentorOpen && (
         <Button
           variant="accent"
           size="md"
           onClick={() => setMentorOpen(true)}
-          className="fixed bottom-5 right-5 z-40 rounded-full shadow-xl"
+          className="fixed bottom-5 right-5 z-40 rounded-full shadow-lg lg:hidden"
         >
           <MessageCircle className="h-4 w-4" /> Ask AI Mentor
         </Button>

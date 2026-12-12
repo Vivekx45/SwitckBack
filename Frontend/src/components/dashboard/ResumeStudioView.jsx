@@ -58,23 +58,23 @@ export default function ResumeStudioView({ onScoreUpdated }) {
 
   return (
     <div className="grid gap-5 lg:grid-cols-12">
-      <div className="lg:col-span-6 rounded-xl border border-zinc-800 bg-[#111114] p-6">
+      <div className="lg:col-span-6 panel p-6">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <div>
-            <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-blue-400">
+            <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-pine">
               <FileText className="h-3.5 w-3.5" /> AI Resume Studio
             </div>
-            <h2 className="mt-1 text-lg font-bold text-zinc-50">Analyze or Generate Resume</h2>
+            <h2 className="mt-1 font-serif text-3xl tracking-tight text-ink">Analyze or Generate Resume</h2>
           </div>
 
           <Button variant="secondary" size="sm" onClick={handleGenerateDraft} disabled={generating}>
-            {generating ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5 text-blue-400" />}
+            {generating ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5 text-pine" />}
             Auto-Generate from Profile
           </Button>
         </div>
 
         {error && (
-          <div className="mb-3 rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 text-xs text-red-300">
+          <div className="mb-3 rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 text-xs text-red-800">
             {error}
           </div>
         )}
@@ -85,7 +85,7 @@ export default function ResumeStudioView({ onScoreUpdated }) {
             placeholder="Paste your resume text here (or click Auto-Generate from Profile above)..."
             value={rawText}
             onChange={(e) => setRawText(e.target.value)}
-            className="w-full rounded-lg border border-zinc-800 bg-[#09090b] p-4 font-mono text-xs text-zinc-200 placeholder:text-zinc-500 focus:border-blue-500 focus:outline-none leading-relaxed"
+            className="w-full rounded-lg border border-line bg-paper p-4 font-mono text-xs text-ink placeholder:text-muted focus:border-pine focus:outline-none leading-relaxed"
           />
 
           <Button type="submit" variant="accent" size="lg" className="w-full" disabled={analyzing}>
@@ -102,36 +102,36 @@ export default function ResumeStudioView({ onScoreUpdated }) {
         </form>
       </div>
 
-      <div className="lg:col-span-6 rounded-xl border border-zinc-800 bg-[#111114] p-6">
-        <h3 className="text-base font-bold text-zinc-50">ATS Score &amp; AI Feedback</h3>
+      <div className="lg:col-span-6 panel p-6">
+        <h3 className="text-base font-bold text-ink">ATS Score &amp; AI Feedback</h3>
 
         {!report ? (
-          <div className="mt-6 rounded-lg border border-zinc-800 bg-[#09090b] p-10 text-center text-xs text-zinc-400">
+          <div className="mt-6 rounded-lg border border-line bg-paper p-10 text-center text-sm text-muted">
             Paste your resume or generate a draft on the left, then click{' '}
             <strong>Analyze &amp; Update Resume Score</strong> to get instant ATS feedback.
           </div>
         ) : (
           <div className="mt-4 space-y-5">
-            <div className="flex items-center justify-between rounded-lg border border-blue-500/30 bg-blue-500/10 p-4">
+            <div className="flex items-center justify-between rounded-lg border border-pine/30 bg-pine/10 p-4">
               <div>
-                <p className="font-mono text-[11px] font-semibold uppercase text-blue-300">
+                <p className="font-mono text-[11px] font-semibold uppercase text-pine">
                   ATS Compatibility Score
                 </p>
-                <p className="font-mono text-3xl font-bold text-zinc-50">{report.score} / 100</p>
+                <p className="font-mono text-3xl font-bold text-ink">{report.score} / 100</p>
               </div>
-              <div className="h-2 w-36 overflow-hidden rounded-full bg-zinc-800">
+              <div className="h-2 w-36 overflow-hidden rounded-full bg-wash">
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-blue-500 to-emerald-400"
+                  className="h-full rounded-full bg-pine"
                   style={{ width: `${report.score}%` }}
                 />
               </div>
             </div>
 
             <div>
-              <p className="mb-2 flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase text-emerald-400">
+              <p className="mb-2 flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase text-pine">
                 <CheckCircle2 className="h-3.5 w-3.5" /> Strengths
               </p>
-              <ul className="space-y-1 text-xs text-zinc-300">
+              <ul className="space-y-1 text-xs text-ink">
                 {(report.strengths || []).map((s, i) => (
                   <li key={i}>• {s}</li>
                 ))}
@@ -139,14 +139,14 @@ export default function ResumeStudioView({ onScoreUpdated }) {
             </div>
 
             <div>
-              <p className="mb-2 font-mono text-[11px] font-semibold uppercase text-amber-400">
+              <p className="mb-2 font-mono text-[11px] font-semibold uppercase text-amber-800">
                 Missing ATS Keywords
               </p>
               <div className="flex flex-wrap gap-1.5">
                 {(report.missingKeywords || []).map((k, i) => (
                   <span
                     key={i}
-                    className="rounded border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 font-mono text-[11px] text-amber-200"
+                    className="rounded border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 font-mono text-[11px] text-amber-800"
                   >
                     + {k}
                   </span>
@@ -155,12 +155,12 @@ export default function ResumeStudioView({ onScoreUpdated }) {
             </div>
 
             <div>
-              <p className="mb-2 flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase text-blue-400">
+              <p className="mb-2 flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase text-pine">
                 <AlertCircle className="h-3.5 w-3.5" /> Priority Improvements
               </p>
-              <ul className="space-y-1.5 text-xs text-zinc-300">
+              <ul className="space-y-1.5 text-xs text-ink">
                 {(report.improvements || []).map((imp, i) => (
-                  <li key={i} className="rounded-lg border border-zinc-800 bg-[#09090b] p-2.5">
+                  <li key={i} className="rounded-lg border border-line bg-paper p-2.5">
                     {imp}
                   </li>
                 ))}
@@ -170,7 +170,7 @@ export default function ResumeStudioView({ onScoreUpdated }) {
         )}
 
         {draft && !report && (
-          <p className="mt-3 text-xs text-emerald-400">
+          <p className="mt-3 text-xs text-pine">
             Draft generated! Click &ldquo;Analyze &amp; Update Resume Score&rdquo; to score it.
           </p>
         )}

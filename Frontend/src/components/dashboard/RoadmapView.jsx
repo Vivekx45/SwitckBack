@@ -41,8 +41,8 @@ export default function RoadmapView() {
 
   if (loading) {
     return (
-      <div className="flex flex-col items-center justify-center rounded-xl border border-zinc-800 bg-[#111114] py-20 text-xs text-zinc-400">
-        <Loader2 className="mb-3 h-7 w-7 animate-spin text-blue-400" />
+      <div className="flex flex-col items-center justify-center panel py-20 text-sm text-muted">
+        <Loader2 className="mb-3 h-7 w-7 animate-spin text-pine" />
         Building your personalized week-by-week roadmap with Gemini AI...
       </div>
     );
@@ -55,20 +55,20 @@ export default function RoadmapView() {
   return (
     <div className="space-y-5">
       {error && (
-        <div className="rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-3 text-xs text-red-300">
+        <div className="rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-3 text-xs text-red-800">
           {error}
         </div>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-zinc-800 bg-[#111114] p-6">
+      <div className="flex flex-wrap items-center justify-between gap-4 panel p-6">
         <div>
-          <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-blue-400">
+          <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-pine">
             <Map className="h-3.5 w-3.5" /> Personalized Learning Roadmap
           </div>
-          <h2 className="mt-1 text-xl font-bold text-zinc-50">
-            {roadmap?.targetRole} <span className="font-mono text-sm font-normal text-zinc-400">({roadmap?.weeklyHours || 10} hrs/wk)</span>
+          <h2 className="mt-1 font-serif text-3xl tracking-tight text-ink">
+            {roadmap?.targetRole || 'Your learning plan'} <span className="font-mono text-sm font-normal text-muted">({roadmap?.weeklyHours || 10} hrs/wk)</span>
           </h2>
-          <p className="mt-1 font-mono text-xs text-zinc-400">
+          <p className="mt-1 font-mono text-sm text-muted">
             {doneTopics}/{allTopics.length} topics completed ({pct}%)
           </p>
         </div>
@@ -79,31 +79,32 @@ export default function RoadmapView() {
         </Button>
       </div>
 
-      <div className="h-1.5 w-full overflow-hidden rounded-full bg-zinc-800">
+      <div className="h-1.5 w-full overflow-hidden rounded-full bg-wash">
         <div
-          className="h-full rounded-full bg-gradient-to-r from-blue-500 to-emerald-400 transition-all duration-300"
+          className="h-full rounded-full bg-pine transition-all duration-300"
           style={{ width: `${pct}%` }}
         />
       </div>
 
       <div className="space-y-4">
+        {!roadmap?.weeks?.length && !error && <p className="panel p-5 text-muted">Generate your roadmap to see your weekly milestones.</p>}
         {(roadmap?.weeks || []).map((week, wIdx) => (
-          <div key={wIdx} className="rounded-xl border border-zinc-800 bg-[#111114] p-5">
+          <div key={wIdx} className="panel p-5">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="rounded border border-blue-500/30 bg-blue-500/10 px-2 py-0.5 font-mono text-[11px] font-semibold text-blue-400">
+                  <span className="rounded border border-pine/30 bg-pine/10 px-2 py-0.5 font-mono text-[11px] font-semibold text-pine">
                     {week.weekLabel}
                   </span>
-                  <span className="rounded border border-zinc-800 bg-[#09090b] px-2 py-0.5 font-mono text-[11px] text-zinc-300">
+                  <span className="rounded border border-line bg-paper px-2 py-0.5 font-mono text-[11px] text-ink">
                     {week.phase}
                   </span>
                 </div>
-                <h3 className="mt-2 text-base font-semibold text-zinc-100">{week.focus}</h3>
+                <h3 className="mt-2 text-base font-semibold text-ink">{week.focus}</h3>
               </div>
 
               {week.milestone && (
-                <div className="flex items-center gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-xs text-emerald-300">
+                <div className="flex items-center gap-1.5 rounded-lg border border-pine/30 bg-pine/10 px-3 py-1.5 text-xs text-pine">
                   <Flag className="h-3.5 w-3.5 shrink-0" />
                   <span>Milestone: {week.milestone}</span>
                 </div>
@@ -114,7 +115,7 @@ export default function RoadmapView() {
               {(week.topics || []).map((topic, tIdx) => (
                 <div
                   key={tIdx}
-                  className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-zinc-800 bg-[#09090b] px-4 py-2.5"
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line bg-paper px-4 py-2.5"
                 >
                   <button
                     type="button"
@@ -122,11 +123,11 @@ export default function RoadmapView() {
                     className="flex items-center gap-3 text-left cursor-pointer"
                   >
                     {topic.isCompleted ? (
-                      <CheckSquare className="h-4 w-4 shrink-0 text-emerald-400" />
+                      <CheckSquare className="h-4 w-4 shrink-0 text-pine" />
                     ) : (
-                      <Square className="h-4 w-4 shrink-0 text-zinc-500" />
+                      <Square className="h-4 w-4 shrink-0 text-muted" />
                     )}
-                    <span className={`text-xs font-medium ${topic.isCompleted ? 'line-through text-zinc-500' : 'text-zinc-200'}`}>
+                    <span className={`text-xs font-medium ${topic.isCompleted ? 'line-through text-muted' : 'text-ink'}`}>
                       {topic.title}
                     </span>
                   </button>
@@ -136,7 +137,7 @@ export default function RoadmapView() {
                       href={topic.resourceUrl && topic.resourceUrl !== '#' ? topic.resourceUrl : undefined}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1 rounded-md border border-zinc-800 bg-[#111114] px-2.5 py-1 text-[11px] text-blue-400 hover:border-blue-500/50 transition"
+                      className="inline-flex items-center gap-1 rounded-md border border-line bg-panel px-2.5 py-1 text-[11px] text-pine hover:border-pine/50 transition"
                     >
                       {topic.resourceName}
                       <ExternalLink className="h-3 w-3" />

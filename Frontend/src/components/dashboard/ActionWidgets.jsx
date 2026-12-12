@@ -1,4 +1,4 @@
-import { FileText, Mic, Zap, TrendingUp, ArrowRight } from 'lucide-react';
+import { FileText, Mic, Zap, Map, ArrowRight } from 'lucide-react';
 
 export default function ActionWidgets({
   careerPlan,
@@ -6,17 +6,17 @@ export default function ActionWidgets({
   onOpenMentor,
   onNavigateTab,
 }) {
-  const resumeScore = activityLog?.resumeScore || 45;
+  const resumeScore = activityLog?.resumeScore ?? '—';
   const interviewsDone = activityLog?.mockInterviewsCompleted || 0;
 
   return (
     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-      <div className="flex flex-col justify-between rounded-xl border border-blue-500/30 bg-[#111114] p-5">
+      <div className="flex flex-col justify-between rounded-xl border border-pine/30 bg-panel p-5">
         <div>
-          <div className="mb-2 flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-blue-400">
+          <div className="mb-2 flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-pine">
             <Zap className="h-3.5 w-3.5" /> Next Best Action
           </div>
-          <p className="text-xs font-medium text-zinc-100 leading-relaxed">
+          <p className="text-xs font-medium text-ink leading-relaxed">
             {careerPlan?.nextBestAction ||
               'Complete your 5-Min AI Skill Verification Quiz to calibrate your readiness.'}
           </p>
@@ -24,72 +24,69 @@ export default function ActionWidgets({
         <button
           type="button"
           onClick={onOpenMentor}
-          className="mt-4 inline-flex items-center gap-1 text-xs font-medium text-blue-400 hover:underline cursor-pointer"
+          className="mt-4 inline-flex items-center gap-1 text-xs font-medium text-pine hover:underline cursor-pointer"
         >
           Ask AI Mentor how to start <ArrowRight className="h-3 w-3" />
         </button>
       </div>
 
-      <div className="flex flex-col justify-between rounded-xl border border-zinc-800 bg-[#111114] p-5">
+      <div className="flex flex-col justify-between panel p-5">
         <div>
           <div className="mb-2 flex items-center justify-between">
-            <span className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-zinc-300">
-              <FileText className="h-3.5 w-3.5 text-blue-400" /> Resume Score
+            <span className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-ink">
+              <FileText className="h-3.5 w-3.5 text-pine" /> Resume Score
             </span>
-            <span className="rounded border border-zinc-800 bg-[#09090b] px-2 py-0.5 font-mono text-[10px] text-zinc-400">
+            <span className="rounded border border-line bg-paper px-2 py-0.5 font-mono text-[11px] text-muted">
               ATS
             </span>
           </div>
           <div className="mt-1 flex items-baseline gap-1.5">
-            <span className="font-mono text-3xl font-bold text-zinc-50">{resumeScore}</span>
-            <span className="font-mono text-xs text-zinc-500">/ 100</span>
+            <span className="font-mono text-3xl font-bold text-ink">{resumeScore}</span>
+            <span className="font-mono text-sm text-muted">/ 100</span>
           </div>
-          <p className="mt-1.5 text-xs text-zinc-400">Analyze or auto-generate your ATS resume.</p>
+          <p className="mt-1.5 text-sm text-muted">Analyze or auto-generate your ATS resume.</p>
         </div>
         <button
           type="button"
           onClick={() => onNavigateTab?.('resume')}
-          className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-blue-400 hover:underline cursor-pointer"
+          className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-pine hover:underline cursor-pointer"
         >
           Open Resume Studio <ArrowRight className="h-3 w-3" />
         </button>
       </div>
 
-      <div className="flex flex-col justify-between rounded-xl border border-zinc-800 bg-[#111114] p-5">
+      <div className="flex flex-col justify-between panel p-5">
         <div>
           <div className="mb-2 flex items-center justify-between">
-            <span className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-zinc-300">
-              <Mic className="h-3.5 w-3.5 text-emerald-400" /> Mock Interview
+            <span className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-ink">
+              <Mic className="h-3.5 w-3.5 text-pine" /> Mock Interview
             </span>
-            <span className="rounded border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 font-mono text-[10px] text-emerald-300">
+            <span className="rounded border border-pine/30 bg-pine/10 px-2 py-0.5 font-mono text-[11px] text-pine">
               {interviewsDone} Done
             </span>
           </div>
-          <p className="mt-1 text-sm font-semibold text-zinc-100">
+          <p className="mt-1 text-base font-semibold text-ink">
             {careerPlan?.targetRole || 'Tech Role'}
           </p>
-          <p className="mt-1 text-xs text-zinc-400">
+          <p className="mt-1 text-sm text-muted">
             Practice Technical &amp; HR rounds with AI feedback.
           </p>
         </div>
         <button
           type="button"
           onClick={() => onNavigateTab?.('interview')}
-          className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-emerald-400 hover:underline cursor-pointer"
+          className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-pine hover:underline cursor-pointer"
         >
           Start Mock Interview <ArrowRight className="h-3 w-3" />
         </button>
       </div>
 
-      <div className="rounded-xl border border-zinc-800 bg-[#111114] p-5">
-        <div className="mb-2 flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-amber-300">
-          <TrendingUp className="h-3.5 w-3.5" /> 2026 Hiring Pulse
+      <div className="panel p-5">
+        <div className="mb-2 flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-amber-800">
+          <Map className="size-4"/> Learning roadmap
         </div>
-        <ul className="space-y-1.5 text-xs text-zinc-400">
-          <li>• AI API integration in Full Stack apps (+42% demand)</li>
-          <li>• System Design &amp; Cloud basics for freshers</li>
-          <li>• Live deployed GitHub repos beat certificates</li>
-        </ul>
+        <p className="text-sm leading-relaxed text-muted">Review this week’s milestones and mark your practice tasks complete.</p>
+        <button type="button" className="mt-4 inline-flex items-center gap-1 text-xs font-medium text-pine hover:underline" onClick={() => onNavigateTab('roadmap')}>View roadmap <ArrowRight size={13}/></button>
       </div>
     </div>
   );

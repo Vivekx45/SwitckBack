@@ -33,7 +33,8 @@ export default function ProfileSummaryCard({ profileData, onChange, onBack, onSu
           <label className="mb-1 block text-xs font-medium text-muted">Name</label>
           <input
             type="text"
-            value={profileData.name || ''}
+            aria-label="Name"
+              value={profileData.name || ''}
             onChange={(e) => onChange({ ...profileData, name: e.target.value })}
             className="w-full rounded-lg border border-line bg-paper px-3 py-2 text-sm text-ink"
           />
@@ -43,7 +44,8 @@ export default function ProfileSummaryCard({ profileData, onChange, onBack, onSu
           <label className="mb-1 block text-xs font-medium text-muted">Career Goal</label>
           <input
             type="text"
-            value={profileData.careerGoal || 'undecided'}
+            aria-label="Career goal"
+              value={profileData.careerGoal || 'undecided'}
             onChange={(e) => onChange({ ...profileData, careerGoal: e.target.value })}
             className="w-full rounded-lg border border-line bg-paper px-3 py-2 text-sm text-ink"
           />
@@ -85,12 +87,14 @@ export default function ProfileSummaryCard({ profileData, onChange, onBack, onSu
               type="number"
               min={1}
               max={60}
+              aria-label="Weekly hours"
               value={profileData.weeklyHours || 10}
               onChange={(e) => onChange({ ...profileData, weeklyHours: Number(e.target.value) })}
               className="w-1/3 rounded-lg border border-line bg-paper px-3 py-2 text-sm text-ink"
             />
             <input
               type="text"
+              aria-label="Target timeline"
               value={profileData.targetTimeline || '12 weeks'}
               onChange={(e) => onChange({ ...profileData, targetTimeline: e.target.value })}
               className="w-1/3 rounded-lg border border-line bg-paper px-3 py-2 text-sm text-ink"
@@ -135,13 +139,13 @@ export default function ProfileSummaryCard({ profileData, onChange, onBack, onSu
             placeholder="Add interest..."
             value={newInterest}
             onChange={(e) => setNewInterest(e.target.value)}
-            className="flex-1 rounded-lg border border-line bg-panel px-3 py-1.5 text-xs text-ink"
+            className="min-w-0 flex-1 rounded-lg border border-line bg-panel px-3 py-1.5 text-xs text-ink"
           />
           <Button type="submit" variant="secondary" size="sm">Add</Button>
         </form>
       </div>
 
-      <div className="mt-6 flex items-center justify-between border-t border-line/80 pt-5">
+      <div className="mt-6 flex flex-wrap gap-3 items-center justify-between border-t border-line/80 pt-5">
         <Button variant="outline" size="sm" onClick={onBack} disabled={submitting}>
           <ArrowLeft className="h-3.5 w-3.5" /> Back to Edit
         </Button>

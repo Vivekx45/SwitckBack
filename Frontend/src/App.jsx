@@ -1,19 +1,20 @@
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { GoogleOAuthProvider } from '@react-oauth/google';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import ErrorBoundary from './components/ErrorBoundary';
 import LandingPage from './pages/LandingPage';
-import OnboardingPage from './pages/OnboardingPage';
-import DashboardPage from './pages/DashboardPage';
+const OnboardingPage = lazy(() => import('./pages/OnboardingPage'));
+const DashboardPage = lazy(() => import('./pages/DashboardPage'));
 
 function AppRoutes() {
   const { user, loading } = useAuth();
 
   if (loading) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-[#09090b] text-zinc-400">
-        <div className="h-6 w-6 animate-spin rounded-full border-2 border-zinc-800 border-t-zinc-200" />
-        <span className="font-mono text-xs tracking-wider text-zinc-500">
+      <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-paper text-muted">
+        <div className="h-6 w-6 animate-spin rounded-full border-2 border-line border-t-zinc-200" />
+        <span className="font-mono text-xs tracking-wider text-muted">
           LOADING SWITCHBACK...
         </span>
       </div>
@@ -73,7 +74,7 @@ export default function App() {
       <GoogleOAuthProvider clientId={googleClientId}>
         <AuthProvider>
           <BrowserRouter>
-            <AppRoutes />
+            <Suspense fallback={<p role="status" className="p-8 text-muted">Opening your workspace…</p>}><AppRoutes /></Suspense>
           </BrowserRouter>
         </AuthProvider>
       </GoogleOAuthProvider>
