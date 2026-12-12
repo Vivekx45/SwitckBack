@@ -22,13 +22,13 @@ export default class ErrorBoundary extends Component {
   render() {
     if (this.state.hasError) {
       return (
-        <div className="flex min-h-screen items-center justify-center bg-[#09090b] px-6 text-zinc-100">
-          <div className="w-full max-w-md rounded-xl border border-red-500/30 bg-[#111114] p-8 text-center shadow-2xl">
-            <div className="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded-lg border border-red-500/30 bg-red-500/10 text-red-400">
+        <div className="flex min-h-screen items-center justify-center bg-paper px-6 text-ink">
+          <div className="w-full max-w-md rounded-xl border border-red-500/30 bg-panel p-8 text-center shadow-2xl">
+            <div className="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded-lg border border-red-500/30 bg-red-500/10 text-red-800">
               <AlertTriangle className="h-5 w-5" />
             </div>
-            <h1 className="text-lg font-bold text-zinc-50">Something went wrong</h1>
-            <p className="mt-2 text-xs text-zinc-400 leading-relaxed">
+            <h1 className="font-serif text-3xl tracking-tight text-ink">Something went wrong</h1>
+            <p className="mt-2 text-sm text-muted leading-relaxed">
               {this.state.errorMessage}
             </p>
             <Button variant="accent" className="mt-6" onClick={() => window.location.reload()}>

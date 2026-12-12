@@ -20,8 +20,8 @@ import { Input } from '../ui/Input';
 import { BrandLogo } from '../layout/BrandLogo';
 
 const ACCOUNT_TABS = [
-  { id: 'user', label: 'Sign in as User' },
-  { id: 'demo', label: 'Demo Account' },
+  { id: 'user', label: 'Personal account' },
+  { id: 'demo', label: 'Demo account' },
 ];
 
 export default function AuthModal({ open = true, initialTab = 'user', onClose }) {
@@ -96,34 +96,35 @@ export default function AuthModal({ open = true, initialTab = 'user', onClose })
       {/* Header */}
       <div className="mb-5 pr-8">
         <BrandLogo size="sm" />
-        <h2 className="mt-3 text-lg font-semibold tracking-tight text-zinc-100">
+        <h2 className="mt-6 display text-4xl text-ink">
           {accountTab === 'demo'
-            ? 'Launch a Demo Session'
+            ? 'Explore the demo'
             : authMode === 'register'
               ? 'Create your account'
-              : 'Sign in to Switchback'}
+              : 'Welcome back'}
         </h2>
-        <p className="mt-1 text-xs text-zinc-400">
+        <p className="mt-1 text-sm text-muted">
           {accountTab === 'demo'
-            ? 'Instant sandbox access with persistent progress via Demo ID.'
-            : 'Continue with Google or your email credentials.'}
+            ? 'Use your demo ID to save and revisit your progress.'
+            : 'Access your personal career workspace.'}
         </p>
       </div>
 
       {/* Account Type Switcher */}
-      <div className="mb-5 grid grid-cols-2 gap-1 rounded-lg border border-zinc-800 bg-[#09090b] p-1">
+      <div className="mb-5 grid grid-cols-2 gap-1 rounded-lg border border-line bg-paper p-1">
         {ACCOUNT_TABS.map((tab) => {
           const active = accountTab === tab.id;
           return (
             <button
               key={tab.id}
               type="button"
+              aria-pressed={active}
               onClick={() => {
                 setAccountTab(tab.id);
                 setError('');
               }}
               className={`relative rounded-md py-2 text-xs font-semibold transition-colors cursor-pointer ${
-                active ? 'text-zinc-100' : 'text-zinc-400 hover:text-zinc-200'
+                active ? 'text-ink' : 'text-muted hover:text-ink'
               }`}
             >
               {active && (
@@ -132,8 +133,8 @@ export default function AuthModal({ open = true, initialTab = 'user', onClose })
                   transition={{ type: 'spring', stiffness: 420, damping: 32 }}
                   className={`absolute inset-0 rounded-md ${
                     tab.id === 'demo'
-                      ? 'border border-emerald-500/30 bg-emerald-500/15'
-                      : 'border border-zinc-700/80 bg-zinc-800'
+                      ? 'border border-pine/30 bg-pine/15'
+                      : 'border border-line/80 bg-wash'
                   }`}
                 />
               )}
@@ -146,7 +147,7 @@ export default function AuthModal({ open = true, initialTab = 'user', onClose })
       {error && (
         <div
           role="alert"
-          className="mb-4 flex items-start gap-2 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2.5 text-xs text-red-300"
+          className="mb-4 flex items-start gap-2 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2.5 text-xs text-red-800"
         >
           <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
           <span>{error}</span>
@@ -155,30 +156,31 @@ export default function AuthModal({ open = true, initialTab = 'user', onClose })
 
       {accountTab === 'user' ? (
         <div>
-          {/* Google OAuth */}
+          {import.meta.env.VITE_GOOGLE_CLIENT_ID && (<>
           <div className="mb-4 flex justify-center overflow-hidden rounded-lg">
             <GoogleLogin
               onSuccess={handleGoogleSuccess}
               onError={() => setError('Google Sign-In was cancelled or failed.')}
-              theme="filled_black"
+              theme="outline"
               shape="rectangular"
               size="large"
-              width="380"
+
             />
           </div>
 
           <div className="relative my-4 flex items-center">
-            <div className="flex-grow border-t border-zinc-800" />
-            <span className="mx-3 font-mono text-[10px] uppercase tracking-wider text-zinc-500">
+            <div className="flex-grow border-t border-line" />
+            <span className="mx-3 font-mono text-[11px] uppercase tracking-wider text-muted">
               or with email
             </span>
-            <div className="flex-grow border-t border-zinc-800" />
+            <div className="flex-grow border-t border-line" />
           </div>
 
+          </>)}
           <form onSubmit={handleUserSubmit} className="space-y-3">
             {authMode === 'register' && (
               <div>
-                <label htmlFor="auth-name" className="sr-only">
+                <label htmlFor="auth-name" className="block mb-1.5 text-xs font-semibold text-ink">
                   Full Name
                 </label>
                 <Input
@@ -194,7 +196,7 @@ export default function AuthModal({ open = true, initialTab = 'user', onClose })
             )}
 
             <div>
-              <label htmlFor="auth-email" className="sr-only">
+              <label htmlFor="auth-email" className="block mb-1.5 text-xs font-semibold text-ink">
                 Email Address
               </label>
               <Input
@@ -209,7 +211,7 @@ export default function AuthModal({ open = true, initialTab = 'user', onClose })
             </div>
 
             <div>
-              <label htmlFor="auth-password" className="sr-only">
+              <label htmlFor="auth-password" className="block mb-1.5 text-xs font-semibold text-ink">
                 Password
               </label>
               <Input
@@ -225,7 +227,7 @@ export default function AuthModal({ open = true, initialTab = 'user', onClose })
                   <button
                     type="button"
                     onClick={() => setShowPassword((prev) => !prev)}
-                    className="text-zinc-500 hover:text-zinc-300 transition-colors cursor-pointer"
+                    className="text-muted hover:text-ink transition-colors cursor-pointer"
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
                   >
                     {showPassword ? (
@@ -256,7 +258,7 @@ export default function AuthModal({ open = true, initialTab = 'user', onClose })
             </Button>
           </form>
 
-          <p className="mt-4 text-center text-xs text-zinc-400">
+          <p className="mt-4 text-center text-sm text-muted">
             {authMode === 'login' ? "Don't have an account? " : 'Already have an account? '}
             <button
               type="button"
@@ -264,7 +266,7 @@ export default function AuthModal({ open = true, initialTab = 'user', onClose })
                 setAuthMode(authMode === 'login' ? 'register' : 'login');
                 setError('');
               }}
-              className="font-semibold text-zinc-100 hover:underline cursor-pointer"
+              className="font-semibold text-ink hover:underline cursor-pointer"
             >
               {authMode === 'login' ? 'Sign Up' : 'Sign In'}
             </button>
@@ -272,10 +274,10 @@ export default function AuthModal({ open = true, initialTab = 'user', onClose })
         </div>
       ) : (
         <form onSubmit={handleDemoSubmit} className="space-y-4">
-          <div className="rounded-lg border border-emerald-500/25 bg-emerald-500/10 p-3.5 text-xs leading-relaxed text-emerald-200/90">
-            <strong className="font-semibold text-emerald-300">Fast-Track Demo Mode:</strong>{' '}
+          <div className="rounded-lg border border-pine/25 bg-pine/10 p-3.5 text-xs leading-relaxed text-pine/90">
+            <strong className="font-semibold text-pine">Fast-Track Demo Mode:</strong>{' '}
             Enter any unique Demo ID (e.g.,{' '}
-            <code className="rounded bg-black/30 px-1 py-0.5 font-mono text-[11px]">
+            <code className="rounded bg-wash px-1 py-0.5 font-mono text-[11px]">
               judge_alex
             </code>
             ) to explore onboarding and AI skill analysis without signup. Re-enter the same ID
@@ -283,7 +285,7 @@ export default function AuthModal({ open = true, initialTab = 'user', onClose })
           </div>
 
           <div>
-            <label htmlFor="auth-demo-id" className="sr-only">
+            <label htmlFor="auth-demo-id" className="block mb-1.5 text-xs font-semibold text-ink">
               Unique Demo ID
             </label>
             <Input
@@ -295,7 +297,7 @@ export default function AuthModal({ open = true, initialTab = 'user', onClose })
               placeholder="Enter Unique Demo ID (e.g. alex_dev)"
               value={demoId}
               onChange={(e) => setDemoId(e.target.value)}
-              className="focus:border-emerald-500/70 focus:ring-emerald-500/20"
+              className="focus:border-pine/70 focus:ring-pine/20"
             />
           </div>
 

@@ -56,18 +56,18 @@ export default function AIChatOnboarding({ profileData, onChange, onComplete }) 
   };
 
   return (
-    <div className="rounded-xl border border-zinc-800 bg-[#111114] p-5 sm:p-6">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-zinc-800 bg-[#09090b] px-4 py-2.5">
-        <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-300">
-          <Sparkles className="h-3.5 w-3.5 text-blue-400" />
-          <span className="font-semibold text-zinc-100">Extracted:</span>
-          <span className="rounded border border-zinc-800 bg-[#111114] px-2 py-0.5 font-mono text-[11px]">
+    <div className="panel p-5 sm:p-6">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line bg-paper px-4 py-2.5">
+        <div className="flex flex-wrap items-center gap-2 text-xs text-ink">
+          <Sparkles className="h-3.5 w-3.5 text-pine" />
+          <span className="font-semibold text-ink">Extracted:</span>
+          <span className="rounded border border-line bg-panel px-2 py-0.5 font-mono text-[11px]">
             Edu: {profileData.education?.degree || '—'} {profileData.education?.year || ''}
           </span>
-          <span className="rounded border border-zinc-800 bg-[#111114] px-2 py-0.5 font-mono text-[11px]">
+          <span className="rounded border border-line bg-panel px-2 py-0.5 font-mono text-[11px]">
             Skills: {profileData.skills?.length || 0}
           </span>
-          <span className="rounded border border-zinc-800 bg-[#111114] px-2 py-0.5 font-mono text-[11px]">
+          <span className="rounded border border-line bg-panel px-2 py-0.5 font-mono text-[11px]">
             Goal: {profileData.careerGoal || 'undecided'}
           </span>
         </div>
@@ -82,33 +82,33 @@ export default function AIChatOnboarding({ profileData, onChange, onComplete }) 
         </Button>
       </div>
 
-      <div className="mb-4 h-72 space-y-3 overflow-y-auto rounded-lg border border-zinc-800 bg-[#09090b] p-4">
+      <div className="mb-4 h-72 space-y-3 overflow-y-auto rounded-lg border border-line bg-paper p-4">
         {messages.map((m, i) => (
           <div key={i} className={`flex items-start gap-2.5 ${m.role === 'user' ? 'justify-end' : ''}`}>
             {m.role === 'assistant' && (
-              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-blue-500/30 bg-blue-500/10 text-blue-400">
+              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-pine/30 bg-pine/10 text-pine">
                 <Bot className="h-3.5 w-3.5" />
               </div>
             )}
             <div
               className={`max-w-[80%] rounded-lg px-3.5 py-2.5 text-xs leading-relaxed ${
                 m.role === 'user'
-                  ? 'bg-blue-600 text-white'
-                  : 'border border-zinc-800 bg-[#111114] text-zinc-200'
+                  ? 'bg-pine text-white'
+                  : 'border border-line bg-panel text-ink'
               }`}
             >
               {m.content}
             </div>
             {m.role === 'user' && (
-              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-zinc-800 bg-[#111114] text-zinc-300">
+              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-line bg-panel text-ink">
                 <User className="h-3.5 w-3.5" />
               </div>
             )}
           </div>
         ))}
         {sending && (
-          <div className="flex items-center gap-2 text-xs text-zinc-400">
-            <Loader2 className="h-3.5 w-3.5 animate-spin text-blue-400" />
+          <div className="flex items-center gap-2 text-sm text-muted">
+            <Loader2 className="h-3.5 w-3.5 animate-spin text-pine" />
             AI Counselor is analyzing your response...
           </div>
         )}
@@ -121,7 +121,7 @@ export default function AIChatOnboarding({ profileData, onChange, onComplete }) 
               key={idx}
               type="button"
               onClick={() => sendMessage(p)}
-              className="rounded-lg border border-zinc-800 bg-[#09090b] px-3 py-1.5 text-left text-xs text-zinc-400 hover:border-blue-500/50 hover:text-blue-300 transition cursor-pointer"
+              className="rounded-lg border border-line bg-paper px-3 py-1.5 text-left text-sm text-muted hover:border-pine/50 hover:text-pine transition cursor-pointer"
             >
               Example {idx + 1}: &ldquo;{p.slice(0, 62)}...&rdquo;
             </button>
@@ -141,7 +141,7 @@ export default function AIChatOnboarding({ profileData, onChange, onComplete }) 
           placeholder="Describe your background, skills, interests, and weekly time..."
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          className="flex-1 rounded-lg border border-zinc-800 bg-[#09090b] px-3.5 py-2.5 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-blue-500 focus:outline-none"
+          className="flex-1 rounded-lg border border-line bg-paper px-3.5 py-2.5 text-sm text-ink placeholder:text-muted focus:border-pine focus:outline-none"
         />
         <Button type="submit" variant="accent" disabled={sending || !input.trim()}>
           <Send className="h-4 w-4" /> Send

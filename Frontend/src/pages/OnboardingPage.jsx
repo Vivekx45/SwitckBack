@@ -53,13 +53,13 @@ export default function OnboardingPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#09090b] text-zinc-100">
-      <header className="border-b border-zinc-800/80 bg-[#09090b]/90 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 sm:px-6">
+    <div className="min-h-screen bg-paper text-ink">
+      <header className="border-b border-line/80 bg-paper/90 backdrop-blur-md">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
           <BrandLogo size="sm" />
 
           <div className="flex items-center gap-3">
-            <Badge variant={user?.accountType === 'demo' ? 'emerald' : 'neutral'} className="font-mono">
+            <Badge variant={user?.accountType === 'demo' ? 'emerald' : 'neutral'} className="hidden max-w-64 truncate sm:inline-block">
               {user?.accountType === 'demo' ? `Demo: ${user?.demoId}` : user?.email}
             </Badge>
             {mode !== 'select' && (
@@ -67,7 +67,7 @@ export default function OnboardingPage() {
                 <ArrowLeft className="h-3.5 w-3.5" /> Switch Mode
               </Button>
             )}
-            <Button variant="outline" size="sm" onClick={logout}>
+            <Button variant="outline" size="sm" aria-label="Sign out" onClick={logout}>
               <LogOut className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Sign Out</span>
             </Button>
@@ -75,24 +75,24 @@ export default function OnboardingPage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
+      <main className="mx-auto max-w-4xl px-4 py-12 md:py-16 sm:px-6">
         {error && (
-          <div className="mb-4 rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-3 text-xs text-red-300">
+          <div role="alert" className="mb-4 rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-3 text-xs text-red-800">
             {error}
           </div>
         )}
 
         {mode === 'select' && (
           <div>
-            <div className="mb-8 text-center">
-              <Badge variant="accent" className="mb-3 font-mono">
-                STEP 01 &bull; SMART ONBOARDING
-              </Badge>
-              <h1 className="text-2xl font-bold tracking-tight text-zinc-50 sm:text-3xl">
-                How Would You Like to Onboard?
+            <div className="mb-10 max-w-xl">
+              <p className="eyebrow mb-4">
+                Your career profile
+              </p>
+              <h1 className="display text-5xl sm:text-6xl">
+                Choose your starting point.
               </h1>
-              <p className="mt-2 text-sm text-zinc-400">
-                Choose your preferred entry mode — you can switch anytime with the Back button.
+              <p className="mt-2 text-sm text-muted">
+                Tell us about your background in whichever way feels easiest.
               </p>
             </div>
 
@@ -100,16 +100,16 @@ export default function OnboardingPage() {
               <button
                 type="button"
                 onClick={() => handleSelectMode('form')}
-                className="group rounded-xl border border-zinc-800 bg-[#111114] p-6 text-left hover:border-blue-500/60 transition cursor-pointer"
+                className="group panel p-6 text-left hover:border-pine/60 transition cursor-pointer"
               >
-                <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-lg border border-blue-500/30 bg-blue-500/10 text-blue-400">
+                <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-lg border border-pine/30 bg-pine/10 text-pine">
                   <FileText className="h-5 w-5" />
                 </div>
-                <h2 className="text-base font-semibold text-zinc-100 group-hover:text-blue-400 transition">
-                  Structured Form Mode
+                <h2 className="font-serif text-3xl text-ink group-hover:text-pine transition">
+                  Guided form
                 </h2>
-                <p className="mt-1.5 text-xs leading-relaxed text-zinc-400">
-                  Quick 4-step guided form to input your degree, skills, proficiency, interests,
+                <p className="mt-1.5 text-xs leading-relaxed text-muted">
+                  Four short steps covering your education, skills, interests,
                   and weekly study hours.
                 </p>
               </button>
@@ -117,17 +117,16 @@ export default function OnboardingPage() {
               <button
                 type="button"
                 onClick={() => handleSelectMode('chat')}
-                className="group rounded-xl border border-zinc-800 bg-[#111114] p-6 text-left hover:border-emerald-500/60 transition cursor-pointer"
+                className="group panel p-6 text-left hover:border-pine/60 transition cursor-pointer"
               >
-                <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-400">
+                <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-lg border border-pine/30 bg-pine/10 text-pine">
                   <MessageSquareCode className="h-5 w-5" />
                 </div>
-                <h2 className="text-base font-semibold text-zinc-100 group-hover:text-emerald-400 transition">
-                  AI Chat Counselor Mode
+                <h2 className="font-serif text-3xl text-ink group-hover:text-pine transition">
+                  AI conversation
                 </h2>
-                <p className="mt-1.5 text-xs leading-relaxed text-zinc-400">
-                  Explain your current situation in plain English — Gemini AI extracts your profile
-                  and asks smart follow-ups.
+                <p className="mt-1.5 text-xs leading-relaxed text-muted">
+                  Talk through your goals with Gemini and review the profile you build together.
                 </p>
               </button>
             </div>

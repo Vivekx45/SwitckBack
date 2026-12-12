@@ -6,10 +6,10 @@ const badgeVariants = cva(
   {
     variants: {
       variant: {
-        neutral: 'border-zinc-800 bg-zinc-900/90 text-zinc-300',
-        accent: 'border-blue-500/25 bg-blue-500/10 text-blue-300',
-        emerald: 'border-emerald-500/25 bg-emerald-500/10 text-emerald-300',
-        amber: 'border-amber-500/25 bg-amber-500/10 text-amber-300',
+        neutral: 'border-line bg-wash/90 text-ink',
+        accent: 'border-pine/25 bg-pine/10 text-pine',
+        emerald: 'border-pine/25 bg-pine/10 text-pine',
+        amber: 'border-amber-500/25 bg-amber-500/10 text-amber-800',
       },
     },
     defaultVariants: {
