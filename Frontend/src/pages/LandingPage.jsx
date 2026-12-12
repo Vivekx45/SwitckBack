@@ -16,10 +16,11 @@ export default function LandingPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#09090b] text-zinc-100">
+    <div className="flex min-h-screen flex-col bg-paper text-ink">
+      <a className="skip-link" href="#main">Skip to content</a>
       <Navbar onOpenAuth={openAuth} />
 
-      <main className="flex-1">
+      <main id="main" className="flex-1">
         <HeroSection onOpenAuth={openAuth} />
         <CapabilitiesSection />
         <WorkflowSection onOpenAuth={openAuth} />
