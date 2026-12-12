@@ -1,0 +1,11 @@
+*
+!Frontend/
+!Backend/
+!Database/
+**/node_modules
+**/dist
+**/build
+**/.pnpm-store
+**/.env*
+**/.npmrc
+**/*.log

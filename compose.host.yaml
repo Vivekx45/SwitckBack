@@ -1,0 +1,17 @@
+# Linux fallback for Docker engines unable to create bridge interfaces.
+services:
+  app:
+    build:
+      network: host
+    network_mode: host
+    ports: !reset []
+    environment:
+      HOST: 127.0.0.1
+      PORT: ${APP_PORT:-8080}
+      MONGO_URI: mongodb://127.0.0.1:${LOCAL_MONGO_PORT:-27093}/switchback
+
+  mongo:
+    network_mode: host
+    command: ["mongod", "--bind_ip", "127.0.0.1", "--port", "${LOCAL_MONGO_PORT:-27093}"]
+    healthcheck:
+      test: ["CMD", "mongosh", "--port", "${LOCAL_MONGO_PORT:-27093}", "--quiet", "--eval", "quit(db.adminCommand('ping').ok ? 0 : 1)"]

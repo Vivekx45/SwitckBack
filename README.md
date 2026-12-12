@@ -101,6 +101,29 @@ flowchart LR
 
 ---
 
+## Run with Docker Compose
+
+From the repository root, run:
+
+```bash
+docker compose up
+```
+
+Open **http://localhost:8080**. Compose builds the React frontend, serves it alongside the Express API, and starts a private MongoDB instance. Email and demo sign-in work on first startup. MongoDB records and the automatically generated session-signing key persist in named volumes across restarts.
+
+For live Gemini responses or Google sign-in, add the corresponding values to a **root `.env`** file. Both settings are optional.
+
+```dotenv
+GEMINI_API_KEY=your_gemini_api_key
+GOOGLE_CLIENT_ID=your_google_oauth_web_client_id
+```
+
+For Google sign-in, register `http://localhost:8080` as an authorized JavaScript origin. To use another local port, set `APP_PORT` in the same file and update the Google origin accordingly. After changing source files or the Google client ID, run `docker compose up --build`.
+
+On Linux, if Docker reports that creating a `veth` pair is unsupported, add `COMPOSE_FILE=compose.yaml:compose.host.yaml` to the root `.env` and run the same startup command. This fallback binds both services to loopback and uses port 27093 for MongoDB. Set `LOCAL_MONGO_PORT` if that port is occupied.
+
+Use `docker compose ps` to check startup status, `docker compose logs -f app` for API logs, and `docker compose down` to stop the stack and keep your data.
+
 ## ⚙️ Local Setup & Installation
 
 ### 1. Clone the Repository

@@ -54,12 +54,22 @@ app.use('/api/projects', requireDB, projectRoutes);
 app.use('/api/interview', requireDB, interviewRoutes);
 app.use('/api/resume', requireDB, resumeRoutes);
 
+// In the Compose image the built React client shares the API's origin.
+if (process.env.STATIC_DIR) {
+  const path = require('node:path');
+  const staticDir = path.resolve(process.env.STATIC_DIR);
+  app.use(express.static(staticDir));
+  app.get(['/', '/onboarding', '/dashboard'], (req, res) => {
+    res.sendFile(path.join(staticDir, 'index.html'));
+  });
+}
+
 // 404 & Global Error Handling Middleware
 app.use(notFound);
 app.use(errorHandler);
 
 // Start server immediately and connect/auto-retry MongoDB Atlas
-app.listen(PORT, () => {
+app.listen(PORT, process.env.HOST, () => {
   console.log(`Switchback Backend running on http://localhost:${PORT}`);
 });
 
