@@ -1,5 +1,5 @@
 const express = require('express');
-const { Profile, CareerPlan, SkillQuiz } = require('../../Database');
+const { Profile, CareerPlan, SkillQuiz } = require('../../../packages/database');
 const { protect } = require('../middleware/authMiddleware');
 const { generateSkillQuiz } = require('../services/aiService');
 

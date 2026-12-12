@@ -1,4 +1,4 @@
-const { mongoose } = require('../../Database');
+const { mongoose } = require('../../../packages/database');
 
 /**
  * Wraps async route handlers and forwards unexpected errors to errorHandler.

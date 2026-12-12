@@ -1,7 +1,7 @@
 require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
-const { connectDB, mongoose } = require('../Database');
+const { connectDB, mongoose } = require('../../packages/database');
 const { requireDB, notFound, errorHandler } = require('./middleware/errorMiddleware');
 const {
   securityHeaders,

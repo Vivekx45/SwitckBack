@@ -1,5 +1,5 @@
 const express = require('express');
-const { Profile, CareerPlan, RoadmapTask, ActivityLog, SkillQuiz } = require('../../Database');
+const { Profile, CareerPlan, RoadmapTask, ActivityLog, SkillQuiz } = require('../../../packages/database');
 const { protect } = require('../middleware/authMiddleware');
 const {
   generateInitialCareerPlan,

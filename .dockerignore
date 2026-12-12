@@ -1,7 +1,6 @@
 *
-!Frontend/
-!Backend/
-!Database/
+!apps/
+!packages/
 **/node_modules
 **/dist
 **/build

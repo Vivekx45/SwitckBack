@@ -1,5 +1,5 @@
 const jwt = require('jsonwebtoken');
-const { User } = require('../../Database');
+const { User } = require('../../../packages/database');
 
 /**
  * Verifies JWT Bearer token and attaches req.user.

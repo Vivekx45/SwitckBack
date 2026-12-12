@@ -1,5 +1,5 @@
 const express = require('express');
-const { User, Profile, CareerPlan, RoadmapTask } = require('../../Database');
+const { User, Profile, CareerPlan, RoadmapTask } = require('../../../packages/database');
 const { protect } = require('../middleware/authMiddleware');
 const {
   processOnboardingChat,

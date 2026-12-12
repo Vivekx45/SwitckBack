@@ -1,5 +1,5 @@
 const express = require('express');
-const { Profile, CareerPlan, ProjectItem } = require('../../Database');
+const { Profile, CareerPlan, ProjectItem } = require('../../../packages/database');
 const { protect } = require('../middleware/authMiddleware');
 const { generateProjectRecommendations } = require('../services/aiPhase2Service');
 

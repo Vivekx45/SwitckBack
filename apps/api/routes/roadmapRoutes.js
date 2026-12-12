@@ -1,5 +1,5 @@
 const express = require('express');
-const { Profile, CareerPlan, LearningRoadmap } = require('../../Database');
+const { Profile, CareerPlan, LearningRoadmap } = require('../../../packages/database');
 const { protect } = require('../middleware/authMiddleware');
 const { generateLearningRoadmap } = require('../services/aiPhase2Service');
 

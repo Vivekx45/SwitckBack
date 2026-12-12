@@ -2,7 +2,7 @@ const express = require('express');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const { OAuth2Client } = require('google-auth-library');
-const { User, ActivityLog } = require('../../Database');
+const { User, ActivityLog } = require('../../../packages/database');
 const { protect } = require('../middleware/authMiddleware');
 
 const router = express.Router();
