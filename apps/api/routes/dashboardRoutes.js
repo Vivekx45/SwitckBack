@@ -124,6 +124,8 @@ router.post('/tasks', protect, async (req, res) => {
     if (!title || !title.trim()) {
       return res.status(400).json({ message: 'Task title is required' });
     }
+    if (req.body.planVersion && req.body.planVersion !== req.planVersion)
+      return res.status(409).json({ message: 'Plan changed. Refresh the planner.' });
     const { topicId, minutes, remindAt } = req.body;
     if (
       topicId &&
@@ -134,6 +136,8 @@ router.post('/tasks', protect, async (req, res) => {
     )
       return res.status(400).json({ message: 'Unknown topic' });
     const task = await RoadmapTask.create({
+      planVersion: req.planVersion,
+      pinned: req.body.pinned === true,
       userId: req.user._id,
       title: title.trim(),
       topicId,
@@ -193,18 +197,27 @@ router.post('/mentor-chat', protect, async (req, res) => {
       RoadmapTask.find({ userId: req.user._id }),
     ]);
 
-    const evidence=await require('./planner').context(req)
+    const evidence = await require('./planner').context(req);
     const result = await askMentorChat(
       profile?.toObject() || {},
       careerPlan?.toObject() || {},
       tasks,
       message.trim(),
       evidence,
-    )
-    const records=[...evidence.quizzes,...evidence.rounds,...evidence.projects,evidence.report,evidence.snapshot].filter(Boolean)
-    const sources=records.filter(r=>Array.isArray(result.sources)&&result.sources.includes(r.id)).map(r=>({id:r.id,type:r.constructor.modelName}))
-    const task=!result.isFallback&&typeof result.task==='string'?result.task.trim().slice(0,120):''
-    return productive(req,res,{reply:result.reply,sources,task})
+    );
+    const records = [
+      ...evidence.quizzes,
+      ...evidence.rounds,
+      ...evidence.projects,
+      evidence.report,
+      evidence.snapshot,
+    ].filter(Boolean);
+    const sources = records
+      .filter((r) => Array.isArray(result.sources) && result.sources.includes(r.id))
+      .map((r) => ({ id: r.id, type: r.constructor.modelName }));
+    const task =
+      !result.isFallback && typeof result.task === 'string' ? result.task.trim().slice(0, 120) : '';
+    return productive(req, res, { reply: result.reply, sources, task });
   } catch (err) {
     console.error('Mentor chat error:', err);
     return res.status(500).json({ message: 'Failed to reach AI Mentor' });

@@ -17,7 +17,7 @@ export function WorkflowSection({ onOpenAuth }) {
     <div id="demo" className="panel self-center p-6 sm:p-8"><p className="eyebrow">Workspace preview</p><h3 className="mt-2 font-serif text-3xl">Full-stack engineer</h3>
       <div className="my-5 flex flex-wrap gap-2">{['Readiness & gaps','Daily roadmap'].map((label, i) => <Button key={label} aria-pressed={roadmap === Boolean(i)} size="sm" variant={roadmap === Boolean(i) ? 'primary' : 'secondary'} onClick={() => setRoadmap(Boolean(i))}>{label}</Button>)}</div>
       {roadmap ? <ul className="space-y-3">{['Build rate-limiter middleware','Practice TypeScript generics','Rehearse API pagination questions'].map((label,i) => <li key={label} className="flex items-center gap-3 text-sm">{i < 2 ? <Check size={16}/> : <Clock size={16}/>} {label}</li>)}</ul> : <div className="space-y-3">{[['React architecture',84,85],['Node.js APIs',76,80],['System design',48,75]].map(([label,value,target]) => <div key={label}><div className="mb-1 flex justify-between text-sm"><span>{label}</span><span className="text-muted">{value}% / {target}%</span></div><progress aria-label={label} value={value} max="100" className="block h-1.5 w-full accent-pine"/></div>)}</div>}
-      <button onClick={() => onOpenAuth('demo')} className="mt-6 flex items-center gap-1.5 text-sm font-semibold text-pine">Open demo workspace <ArrowUpRight size={15}/></button>
+      {import.meta.env.VITE_PUBLIC_HOST!=='true'&&<button onClick={() => onOpenAuth('demo')} className="mt-6 flex items-center gap-1.5 text-sm font-semibold text-pine">Open demo workspace <ArrowUpRight size={15}/></button>}
     </div>
   </section>;
 }

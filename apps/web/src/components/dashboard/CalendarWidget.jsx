@@ -3,6 +3,10 @@ import { Calendar as CalendarIcon } from 'lucide-react';
 
 export default function CalendarWidget({ tasks }) {
   const today = new Date();
+  const [weekly, toggle] = useState(false);
+  const [anchor, select] = useState(today);
+  const shift = (n) => new Date(anchor.getFullYear(), anchor.getMonth(), anchor.getDate() + n);
+  const week = Array.from({ length: 7 }, (_, i) => shift(i - anchor.getDay()));
   const [selectedDay, setSelectedDay] = useState(today.getDate());
 
   const [offset, move] = useState(0);
@@ -25,8 +29,50 @@ export default function CalendarWidget({ tasks }) {
 
   const selectedTasks = tasksByDay[selectedDay] || [];
 
+  if (weekly)
+    return (
+      <div className="panel p-5 space-y-3">
+        <button
+          onClick={() => {
+            toggle(false);
+            move((anchor.getFullYear() - today.getFullYear()) * 12 + anchor.getMonth() - today.getMonth());
+            setSelectedDay(anchor.getDate());
+          }}
+        >
+          Month view
+        </button>
+        <div className="flex justify-between">
+          <button onClick={() => select(shift(-7))}>Previous week</button>
+          <button onClick={() => select(today)}>Today</button>
+          <button onClick={() => select(shift(7))}>Next week</button>
+        </div>
+        {week.map((d) => (
+          <div key={d.toISOString()} className="border-t py-1">
+            <strong>
+              {d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}
+            </strong>
+            {tasks
+              .filter((t) => new Date(t.scheduledDate).toDateString() === d.toDateString())
+              .map((t) => (
+                <p key={t._id}>
+                  {t.isCompleted ? '✓ ' : ''}
+                  {t.title} · {t.minutes || 30} min
+                </p>
+              ))}
+          </div>
+        ))}
+      </div>
+    );
   return (
     <div className="panel p-5">
+      <button
+        onClick={() => {
+          select(new Date(year, month, selectedDay));
+          toggle(true);
+        }}
+      >
+        Week view
+      </button>
       <div className="mb-4 flex items-center justify-between">
         <h3 className="flex items-center gap-2 text-base font-semibold text-ink">
           <CalendarIcon className="h-4 w-4 text-pine" />

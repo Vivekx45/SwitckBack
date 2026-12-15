@@ -21,6 +21,7 @@ const Event = model('ActivityEvent', { day: Number, action: String, key: String 
   [{ userId: 1, key: 1 }, { unique: true }],
 ]);
 const Snapshot = model('ReadinessSnapshot', {
+  planVersion: String,
   score: Number,
   coverage: Number,
   parts: Object,
@@ -28,10 +29,23 @@ const Snapshot = model('ReadinessSnapshot', {
   role: String,
   version: Number,
 });
+const History = model(
+  'PlanHistory',
+  {
+    planVersion: String,
+    plan: Object,
+    roadmap: Object,
+    tasks: [Object],
+    projects: [Object],
+    results: Object,
+  },
+  [[{ userId: 1, planVersion: 1 }, { unique: true }]],
+);
 const Preview = model(
   'CareerPlanVersion',
   {
-    transfer:Object,base: Date,
+    transfer: Object,
+    base: Date,
     plan: Object,
     map: Object,
     old: Object,
@@ -44,7 +58,7 @@ const Preview = model(
 );
 const Evidence = model(
   'SkillEvidence',
-  { role: String, source: String, kind: String, skill: String, score: Number },
+  { role: String, source: String, kind: String, skill: String, score: Number, trace: Object, earnedAt: Date },
   [[{ userId: 1, role: 1, source: 1, kind: 1 }, { unique: true }]],
 );
 function check(ok, message = 'Invalid input', statusCode = 400) {
@@ -69,7 +83,13 @@ const weights = {
   consistency: 5,
   communication: 5,
 };
-function skillId(label){return String(label||'').normalize('NFKC').trim().toLowerCase().replace(/\s+/g,' ')}
+function skillId(label) {
+  return String(label || '')
+    .normalize('NFKC')
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, ' ');
+}
 function calculate(parts) {
   let sum = 0,
     coverage = 0;
@@ -79,6 +99,11 @@ function calculate(parts) {
       coverage += w;
     }
   return { score: coverage ? Math.round(sum / coverage) : null, coverage, parts, weights };
+}
+function evidenceScope(since) {
+  return since
+    ? { $or: [{ earnedAt: { $gte: since } }, { earnedAt: null, createdAt: { $gte: since } }] }
+    : {};
 }
 async function readiness(req) {
   const q = active(req),
@@ -90,7 +115,7 @@ async function readiness(req) {
     db.InterviewSession.find({ ...q, status: 'completed', assessed: true }),
     db.ResumeReport.findOne({ ...q, assessed: true }).sort({ createdAt: -1 }),
     Event.find({ ...u, createdAt: { $gte: new Date(Date.now() - 7 * 86400000) } }),
-    Evidence.find(q),
+    Evidence.find({ ...u, ...evidenceScope(req.user.planSince) }),
     db.RoadmapTask.find({
       ...u,
       scheduledDate: { $gte: new Date(Date.now() - 7 * 86400000), $lte: new Date() },
@@ -113,7 +138,7 @@ async function readiness(req) {
     projects: avg(reviewed('project')),
     interviews: avg(
       rounds
-        .filter((x) => x.interviewType !== 'Behavioral')
+        .filter((x) => x.interviewType !== 'Behavioral' && !evidence.some((e) => e.trace?.sessionId === x.id))
         .map((x) => x.overallScore)
         .filter(Number.isFinite),
     ),
@@ -124,21 +149,43 @@ async function readiness(req) {
       ? Math.min(100, Math.round((new Set(events.map((e) => e.day)).size * 100) / days))
       : null,
   });
-  const [last,prior]=await Snapshot.find({...q,role}).sort({_id:-1}).limit(2)
+  const [last, prior] = await Snapshot.find({ ...q, role })
+    .sort({ _id: -1 })
+    .limit(2);
   const sources = [...attempts, ...rounds, ...evidence, ...events, ...tasks, map, resume]
     .filter(Boolean)
     .map((x) => x.id)
     .sort();
   if (
     !last ||
+    last.planVersion !== req.planVersion ||
     JSON.stringify(last.parts) !== JSON.stringify(result.parts) ||
     String(last.sources) !== String(sources)
   )
-    await Snapshot.create({ ...u, ...result, sources, role, version: 1 });
-  const baseline=last?.score===result.score?prior:last
-  const differences=Object.keys(weights).map(key=>({key,was:baseline?.parts?.[key]??null,now:result.parts[key]})).filter(d=>d.was!==d.now)
-  const contributions=Object.fromEntries(Object.keys(weights).map(k=>[k,result.parts[k]==null?null:Math.round(result.parts[k]*weights[k]/result.coverage*10)/10]))
-  return {...result,role,provisional:result.coverage<100,contributions,differences,previous:baseline?.score??null};
+    await Snapshot.create({ ...u, planVersion: req.planVersion, ...result, sources, role, version: 1 });
+  const baseline = last?.score === result.score ? prior : last;
+  const differences = Object.keys(weights)
+    .map((key) => ({ key, was: baseline?.parts?.[key] ?? null, now: result.parts[key] }))
+    .filter((d) => d.was !== d.now);
+  const contributions = Object.fromEntries(
+    Object.keys(weights).map((k) => [
+      k,
+      result.parts[k] == null
+        ? null
+        : Math.round(((result.parts[k] * weights[k]) / result.coverage) * 10) / 10,
+    ]),
+  );
+  return {
+    ...result,
+    role,
+    provisional: result.coverage < 100,
+    milestoneEligible:
+      result.score != null &&
+      result.coverage >= Math.min(100, Math.max(1, Number(process.env.MIN_EVIDENCE_COVERAGE) || 60)),
+    contributions,
+    differences,
+    previous: baseline?.score ?? null,
+  };
 }
 module.exports = {
   ...db,
@@ -146,12 +193,15 @@ module.exports = {
   Event,
   Snapshot,
   Preview,
+  History,
   Evidence,
+  evidenceScope,
   check,
   str,
   owner,
   active,
   avg,
-  calculate,skillId,
+  calculate,
+  skillId,
   readiness,
 };

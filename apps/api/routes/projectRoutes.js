@@ -24,7 +24,7 @@ router.get('/', protect, async (req, res) => {
         userId: req.user._id,
         status: 'recommended',
       }));
-      projects = await ProjectItem.insertMany(toInsert);
+      projects = await ProjectItem.insertMany(toInsert.map((p) => ({ ...p, planVersion: req.planVersion })));
     }
     return res.json({ projects });
   } catch (err) {
@@ -54,7 +54,7 @@ router.post('/generate', protect, async (req, res) => {
     if (aiData.isFallback || !toInsert.length) {
       return res.status(503).json({ message: 'Recommendations unavailable. Your projects are unchanged.' });
     }
-    await ProjectItem.insertMany(toInsert);
+    await ProjectItem.insertMany(toInsert.map((p) => ({ ...p, planVersion: req.planVersion })));
     await ProjectItem.deleteMany({ userId: req.user._id, status: 'recommended', _id: { $in: previous } });
 
     const projects = await ProjectItem.find({ userId: req.user._id }).sort({ createdAt: 1 });

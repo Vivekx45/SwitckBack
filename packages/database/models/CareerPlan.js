@@ -8,7 +8,8 @@ const careerPlanSchema = new mongoose.Schema(
       required: true,
       unique: true,
     },
-    pendingTransfer:String,
+    pendingTransfer: String,
+    appliedQuizzes: [String],
     targetRole: {
       type: String,
       default: 'Undecided',
@@ -56,7 +57,7 @@ const careerPlanSchema = new mongoose.Schema(
       default: false,
     },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 module.exports = mongoose.models.CareerPlan || mongoose.model('CareerPlan', careerPlanSchema);

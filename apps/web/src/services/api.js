@@ -8,6 +8,9 @@ const api = axios.create({
 api.interceptors.request.use((config) => {
   if (!navigator.onLine && config.method !== 'get') throw new Error('Offline');
   config.headers['X-Time-Zone'] = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  if (config.method !== 'get' && !config.headers['Idempotency-Key'])
+    config.headers['Idempotency-Key'] =
+      crypto.randomUUID?.() || Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');
   const token = localStorage.getItem('switchback_token');
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
@@ -23,6 +26,18 @@ api.interceptors.response.use(
     return response;
   },
   (error) => {
+    if (
+      !error.response &&
+      navigator.onLine &&
+      error.config?.headers?.Authorization &&
+      error.config.headers['Idempotency-Key'] &&
+      !error.config.retried &&
+      !error.config.url.includes('/auth/') &&
+      error.code === 'ERR_NETWORK'
+    ) {
+      error.config.retried = true;
+      return api.request(error.config);
+    }
     const status = error.response?.status;
     const serverMsg = error.response?.data?.message;
 

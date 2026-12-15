@@ -59,6 +59,7 @@ router.post('/complete', protect, async (req, res) => {
       { userId: req.user._id },
       {
         userId: req.user._id,
+        activeVersion: req.planVersion,
         onboardingMode,
         education: {
           degree: education.degree || '',
@@ -127,7 +128,7 @@ router.post('/complete', protect, async (req, res) => {
           isCompleted: false,
         };
       });
-      await RoadmapTask.insertMany(tasksToInsert);
+      await RoadmapTask.insertMany(tasksToInsert.map((t) => ({ ...t, planVersion: req.planVersion })));
     }
 
     req.user.onboardingCompleted = true;

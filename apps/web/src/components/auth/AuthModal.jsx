@@ -127,36 +127,38 @@ export default function AuthModal({ open = true, initialTab = 'user', onClose })
       </div>
 
       {/* Account Type Switcher */}
-      <div className="mb-5 grid grid-cols-2 gap-1 rounded-lg border border-line bg-paper p-1">
-        {ACCOUNT_TABS.map((tab) => {
-          const active = accountTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              aria-pressed={active}
-              onClick={() => {
-                setAccountTab(tab.id);
-                setError('');
-              }}
-              className={`relative rounded-md py-2 text-xs font-semibold transition-colors cursor-pointer ${
-                active ? 'text-ink' : 'text-muted hover:text-ink'
-              }`}
-            >
-              {active && (
-                <motion.span
-                  layoutId="auth-account-tab"
-                  transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                  className={`absolute inset-0 rounded-md ${
-                    tab.id === 'demo' ? 'border border-pine/30 bg-pine/15' : 'border border-line/80 bg-wash'
-                  }`}
-                />
-              )}
-              <span className="relative z-10">{tab.label}</span>
-            </button>
-          );
-        })}
-      </div>
+      {import.meta.env.VITE_PUBLIC_HOST !== 'true' && (
+        <div className="mb-5 grid grid-cols-2 gap-1 rounded-lg border border-line bg-paper p-1">
+          {ACCOUNT_TABS.map((tab) => {
+            const active = accountTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                aria-pressed={active}
+                onClick={() => {
+                  setAccountTab(tab.id);
+                  setError('');
+                }}
+                className={`relative rounded-md py-2 text-xs font-semibold transition-colors cursor-pointer ${
+                  active ? 'text-ink' : 'text-muted hover:text-ink'
+                }`}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="auth-account-tab"
+                    transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                    className={`absolute inset-0 rounded-md ${
+                      tab.id === 'demo' ? 'border border-pine/30 bg-pine/15' : 'border border-line/80 bg-wash'
+                    }`}
+                  />
+                )}
+                <span className="relative z-10">{tab.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       {error && (
         <div

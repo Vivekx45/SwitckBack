@@ -10,6 +10,18 @@ The five phases build a student journey from choosing a role to preparing for a 
 | [4](docs/phase-4.md) | Applications, resumes and interview preparation | Profile, approved projects and interview records | Prepare for a saved job and track the outcome |
 | [5](docs/phase-5.md) | Community, placements and mobile access | Sharing permissions, application stages and reporting | Revoke sharing and demonstrate that access stops |
 
+## Follow-up phases
+
+| Phase | Local implementation | Verification |
+|---|---|---|
+| 6 · Data reliability | Version history, pending quiz recovery, idempotency keys and evidence threshold | Interrupted writes, repeated requests and plan changes |
+| 7 · Personalized planning | Week view, pinning, suggested moves and reports by version | Keyboard navigation, stale suggestions and version history |
+| 8 · Practical assessment | Versioned exercise catalog, queued repository reviews and criteria | Six Docker exercises and simulated GitHub reviews |
+| 9 · Placement preparation | Dated practice packs, interview rubrics, PDF links, application dates and corrections | Saved versions, source checks, tracked corrections and interview completion |
+| 10 · Release checks | Daily provider counters, phase controls, reversible backfill, CI and browser checks | Local Docker and Edge checks. Hosted CI, live providers and physical devices remain external checks. |
+
+See [operations](docs/operations.md) for rollout limitations. Hosting and deployment are separate from the local phases.
+
 ## Connected journey
 
 ```mermaid

@@ -15,18 +15,20 @@ const interviewRoutes = require('./routes/interviewRoutes');
 const resumeRoutes = require('./routes/resumeRoutes');
 
 const app = express();
+if (process.env.VERCEL) app.set('trust proxy', 1);
 const PORT = process.env.PORT || 5000;
 
 // Core security, logging, rate limiting, and body parsing middleware
 app.use(securityHeaders);
 app.use(
   cors({
-    origin: process.env.CLIENT_URL || 'http://localhost:5173',
+    origin: process.env.CLIENT_URL || (process.env.VERCEL ? false : 'http://localhost:5173'),
     credentials: true,
   }),
 );
 app.use(express.json({ limit: '1mb' }));
 app.use(requestLogger);
+app.use('/api', require('./services/rollout').pause);
 app.use('/api', createRateLimiter({ windowMs: 60_000, max: 180 }));
 
 // Health check (always available even while DB reconnects)
@@ -69,31 +71,41 @@ app.use('/api', requireDB, require('./routes/community'));
 app.use(notFound);
 app.use(errorHandler);
 
-// Start server immediately and connect/auto-retry MongoDB Atlas
-app.listen(PORT, process.env.HOST, () => {
-  console.log(`Switchback Backend running on http://localhost:${PORT}`);
-});
+module.exports = app;
+if (require.main === module) {
+  const started = new Date();
+  // Start server immediately and connect/auto-retry MongoDB Atlas
+  app.listen(PORT, process.env.HOST, () => {
+    console.log(`Switchback Backend running on http://localhost:${PORT}`);
+  });
 
-async function initDatabaseWithRetry() {
-  try {
-    await connectDB(process.env.MONGO_URI);
-    require('./services/reminders').start()
-  } catch (err) {
-    console.error('MongoDB Atlas connection failed:', err.message);
-    console.error(
-      'ACTION REQUIRED: In MongoDB Atlas -> Network Access, add 0.0.0.0/0 (Allow Access from Anywhere). Retrying in 5s...',
-    );
-    setTimeout(initDatabaseWithRetry, 5000);
+  async function initDatabaseWithRetry() {
+    try {
+      await connectDB(process.env.MONGO_URI);
+      const { disabled } = require('./services/rollout');
+      if (!disabled(2) && !disabled(7)) require('./services/reminders').start();
+      if (disabled(3) || disabled(8)) return;
+      require('./routes/practice').startReviews();
+      require('./routes/practice')
+        .resume(started)
+        .catch(() => console.warn('Could not recover interrupted submissions'));
+    } catch (err) {
+      console.error('MongoDB Atlas connection failed:', err.message);
+      console.error(
+        'ACTION REQUIRED: In MongoDB Atlas -> Network Access, add 0.0.0.0/0 (Allow Access from Anywhere). Retrying in 5s...',
+      );
+      setTimeout(initDatabaseWithRetry, 5000);
+    }
   }
+
+  initDatabaseWithRetry();
+
+  // Prevent process crashes on unhandled rejections/exceptions
+  process.on('unhandledRejection', (reason) => {
+    console.error('Unhandled Promise Rejection:', reason);
+  });
+
+  process.on('uncaughtException', (err) => {
+    console.error('Uncaught Exception:', err);
+  });
 }
-
-initDatabaseWithRetry();
-
-// Prevent process crashes on unhandled rejections/exceptions
-process.on('unhandledRejection', (reason) => {
-  console.error('Unhandled Promise Rejection:', reason);
-});
-
-process.on('uncaughtException', (err) => {
-  console.error('Uncaught Exception:', err);
-});

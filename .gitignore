@@ -1,5 +1,8 @@
 # Dependencies
 node_modules/
+.vercel/
+.env.production
+.env.preview
 .pnpm-store/
 
 # Environment variables (NEVER commit secrets to public repo)
@@ -13,5 +16,9 @@ build/
 
 # Logs & OS files
 *.log
+*.versions.jsonl
 .DS_Store
 Thumbs.db
+
+.vercel
+.env*

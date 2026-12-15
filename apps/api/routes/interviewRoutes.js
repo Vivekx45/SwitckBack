@@ -36,8 +36,9 @@ router.post('/start', protect, async (req, res) => {
       ? await require('./practice').Review.findOne({ userId: req.user._id, _id: req.body.reviewId })
       : null;
     if (req.body.reviewId && !review) return res.status(404).json({ message: 'Review unavailable' });
+    const sources = await require('./employment').sources(req);
     const context = JSON.stringify({
-      ...(await require('./employment').sources(req)),
+      ...sources,
       project: review && {
         title: review.title,
         files: review.files.slice(0, 20),
@@ -55,11 +56,18 @@ router.post('/start', protect, async (req, res) => {
     if (aiStart.isFallback)
       return res.status(503).json({ message: 'Interviews are temporarily unavailable. Please retry later.' });
     const session = await InterviewSession.create({
+      planVersion: req.planVersion,
       userId: req.user._id,
       targetRole,
       interviewType: ['Technical', 'Behavioral', 'Mixed'].includes(interviewType) ? interviewType : 'Mixed',
       context,
       reviewId: review?.id,
+      reviewCommit: review?.commit,
+      reviewRevision: review?.revision,
+      jobId: req.body.job || undefined,
+      resumeVersionId: req.body.version || undefined,
+      weakSkillIds: sources.gaps?.map(require('../services/workspace').skillId),
+      questionSource: sources.company ? 'Dated employer practice' : 'AI practice',
       assessed: true,
       questionCount: 1,
       maxQuestions: 5,
@@ -74,6 +82,7 @@ router.post('/start', protect, async (req, res) => {
 
     return res.status(201).json({ session });
   } catch (err) {
+    if (err.statusCode) return res.status(err.statusCode).json({ message: err.message });
     console.error('Interview start error:', err);
     return res.status(500).json({ message: 'Failed to start mock interview' });
   }
@@ -89,6 +98,8 @@ router.post('/respond', protect, async (req, res) => {
 
     const session = await InterviewSession.findOne({ _id: sessionId, userId: req.user._id });
     if (!session) return res.status(404).json({ message: 'Interview session not found' });
+    if (session.planVersion && session.planVersion !== req.planVersion)
+      return res.status(409).json({ message: 'Your plan changed. Start a new interview.' });
     if (session.status === 'completed') {
       return res.status(400).json({ message: 'This interview session is already completed' });
     }
@@ -104,7 +115,14 @@ router.post('/respond', protect, async (req, res) => {
       session.context,
     );
 
-    if (aiEval.isFallback)
+    if (
+      aiEval.isFallback ||
+      !Number.isFinite(aiEval.questionScore) ||
+      aiEval.questionScore < 0 ||
+      aiEval.questionScore > 100 ||
+      typeof aiEval.feedback !== 'string' ||
+      (session.questionCount < session.maxQuestions && !aiEval.nextQuestion)
+    )
       return res.status(503).json({ message: 'Feedback unavailable. Retry your answer later.' });
     // Attach feedback/score to the candidate's message
     const lastIdx = session.messages.length - 1;
@@ -112,36 +130,23 @@ router.post('/respond', protect, async (req, res) => {
     session.messages[lastIdx].questionScore = aiEval.questionScore;
 
     if (session.questionCount >= session.maxQuestions) {
+      if (
+        ![aiEval.communicationScore, aiEval.overallScore].every(
+          (x) => Number.isFinite(x) && x >= 0 && x <= 100,
+        )
+      )
+        return res.status(503).json({ message: 'Incomplete scoring. Please retry.' });
+      session.rubric = Object.fromEntries(
+        ['correctness', 'problemSolving', 'clarity', 'structure'].map((k) => [
+          k,
+          typeof aiEval.rubric?.[k] === 'string' ? aiEval.rubric[k].slice(0, 600) : 'Not assessed',
+        ]),
+      );
       session.status = 'completed';
       if (Number.isFinite(aiEval.communicationScore)) session.communicationScore = aiEval.communicationScore;
       session.overallScore = aiEval.overallScore ?? aiEval.questionScore;
       session.finalSummary = aiEval.finalSummary || 'Mock interview completed!';
 
-      if (session.reviewId && session.interviewType !== 'Behavioral') {
-        const { Evidence } = require('../services/workspace');
-        const review = await require('./practice').Review.findOne({
-          _id: session.reviewId,
-          userId: req.user._id,
-        });
-        if (review?.analysis && review.role === session.targetRole) {
-          const coverage = review.analysis.score / 100;
-          const passed = await Evidence.exists({
-            userId: req.user._id,
-            role: session.targetRole,
-            kind: 'code',
-            score: { $gte: 80 },
-          });
-          await Evidence.updateOne(
-            { userId: req.user._id, source: review.projectId, kind: 'project' },
-            {
-              role: session.targetRole,
-              skill: review.title,
-              score: Math.min(passed ? 100 : 79, Math.round(coverage * 40 + session.overallScore * 0.6)),
-            },
-            { upsert: true },
-          );
-        }
-      }
       if (!req.user.planSince || session.createdAt >= req.user.planSince)
         await ActivityLog.findOneAndUpdate(
           { userId: req.user._id },
@@ -160,6 +165,8 @@ router.post('/respond', protect, async (req, res) => {
     }
 
     await session.save();
+    if (session.status === 'completed' && session.reviewId)
+      await require('./practice').credit(session, req.user.planSince);
     return productive(req, res, { session });
   } catch (err) {
     console.error('Interview respond error:', err);

@@ -14,7 +14,9 @@ function Officer({ org, send, n }) {
         fields={{
           title: 'Role',
           employer: 'Employer',
-          skills: 'Skills, comma separated',
+          skills: 'Training skills, comma separated',
+          degree: 'Required degree (optional)',
+          year: 'Required study year (optional)',
           source: 'Posting source',
           deadline: ['Closing time', 'datetime-local'],
         }}
@@ -73,6 +75,11 @@ function Admin({ n, send }) {
             fallbacks · {usage.failed} errors
           </p>
         )}
+        {usage?.days?.map((d) => (
+          <p key={d._id}>
+            {d._id} UTC · {d.calls} calls · {d.fallback || 0} fallbacks · {d.failed || 0} errors
+          </p>
+        ))}
         {activity.map((a) => (
           <p key={a._id}>
             {a._id} · {a.count}
@@ -175,7 +182,17 @@ export default function Community() {
         ))}
         {shares.map((s) => (
           <p key={s._id}>
-            {s.snapshot.title} · {s.feedback || 'Awaiting feedback'}{' '}
+            {s.snapshot.title} ·{' '}
+            {s.comments?.length
+              ? s.comments.map((c) => (
+                  <span className="block" key={c._id}>
+                    {c.author} · {new Date(c.at).toLocaleString()} ·{' '}
+                    {c.design && 'Design — ' + c.design + ' · '}
+                    {c.testing && 'Testing — ' + c.testing + ' · '}
+                    {c.feedback}
+                  </span>
+                ))
+              : s.feedback || 'Awaiting feedback'}{' '}
             {s.revoked ? (
               'Revoked'
             ) : (
@@ -190,7 +207,11 @@ export default function Community() {
               {r.snapshot.description} · {r.snapshot.techStack.join(', ')} · {r.snapshot.githubUrl}
             </p>
             <Fields
-              fields={{ feedback: ['Design, testing and suggested improvements', 'textarea'] }}
+              fields={{
+                design: ['Design feedback', 'textarea'],
+                testing: ['Testing feedback', 'textarea'],
+                feedback: ['Suggested improvements', 'textarea'],
+              }}
               label="Save feedback"
               submit={(d) => send('/mentor/reviews/' + r._id + '/feedback', d)}
             />
@@ -210,16 +231,38 @@ export default function Community() {
                 {d.skills.join(', ')} · {d.source} · {new Date(d.deadline).toLocaleString()}
               </p>
               <p>
-                {d.missing.length
-                  ? 'Unconfirmed skills: ' + d.missing.join(', ')
-                  : 'All listed skills appear in your profile.'}{' '}
-                Update your profile in Settings.
+                Matched · {d.matched.join(', ') || 'None'}
+                <br />
+                Missing · {d.missing.join(', ') || 'None'}
+                <br />
+                Unknown · {d.unknown.join(', ') || 'None'}
+                <br />
+                {!d.eligible
+                  ? 'Required degree or study year is missing or does not match. '
+                  : 'Degree and year criteria met. '}
+                Skills guide training only. Update your profile in Settings.
               </p>
               <p>
                 Opting in saves the opening to Applications and includes your participation and skill gaps in
                 aggregate college reporting.
               </p>
-              <Action run={() => send('/drives/' + d._id + '/consent', { consent: !joined })}>
+              {memberships.some((m) => m.org === d.org && m.role === 'officer') && (
+                <Fields
+                  fields={{ deadline: ['New closing time', 'datetime-local'] }}
+                  label="Update deadline"
+                  submit={(v) =>
+                    send(
+                      '/drives/' + d._id + '/deadline',
+                      { deadline: new Date(v.deadline).toISOString() },
+                      'patch',
+                    )
+                  }
+                />
+              )}
+              <Action
+                disabled={!joined && (!d.eligible || Date.parse(d.deadline) <= Date.now())}
+                run={() => send('/drives/' + d._id + '/consent', { consent: !joined })}
+              >
                 {joined ? 'Revoke consent' : 'Opt in and save job'}
               </Action>
             </details>
@@ -231,6 +274,13 @@ export default function Community() {
         .map((m) => (
           <Officer key={m.org} org={m.org} send={send} n={n} />
         ))}
+      <Panel title="Install Switchback">
+        <p>
+          Open the site over HTTPS or localhost. On iPhone or iPad use Share → Add to Home Screen. On Android
+          use the browser menu and choose Install app or Add to Home screen. Reconnect before submitting
+          changes.
+        </p>
+      </Panel>
       {admin && <Admin n={n} send={send} />}
     </>
   );

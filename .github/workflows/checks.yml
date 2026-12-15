@@ -1,0 +1,27 @@
+name: Switchback checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Build and run the isolated grading suite
+        run: |
+          docker run -d --name db -p 127.0.0.1:57423:27017 mongo:8.0
+          docker compose -p checks up -d --wait runner
+          docker build -t switchback-test .
+          docker run --rm --network container:db -v checks_practice-socket:/run/practice:ro -e RUNNER_SOCKET=/run/practice/runner.sock -e TEST_MONGO_PORT=27017 switchback-test node --test test/regression.test.js
+      - name: Browser and concurrency checks
+        run: |
+          npm install -g pnpm@10.32.1
+          for dir in packages/database apps/api apps/web; do pnpm --dir "$dir" install --frozen-lockfile; done
+          VITE_API_URL=/api pnpm --dir apps/web build
+          npm install --prefix "$RUNNER_TEMP/ui" playwright@1.66.0
+          "$RUNNER_TEMP/ui/node_modules/.bin/playwright" install --with-deps chromium
+          NODE_PATH="$RUNNER_TEMP/ui/node_modules" node apps/api/test/browser.cjs

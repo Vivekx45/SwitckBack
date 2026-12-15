@@ -47,6 +47,7 @@ router.post('/analyze', protect, async (req, res) => {
         .status(503)
         .json({ message: 'Resume scoring is temporarily unavailable. Please retry later.' });
     const report = await ResumeReport.create({
+      planVersion: req.planVersion,
       userId: req.user._id,
       assessed: true,
       versionId: version?.id,
@@ -93,7 +94,29 @@ router.post('/generate-draft', protect, async (req, res) => {
       return res
         .status(503)
         .json({ message: 'Resume drafting is temporarily unavailable. Please retry later.' });
-    return productive(req, res, { generatedDraft: aiDraft.generatedDraft });
+    const text = aiDraft.generatedDraft;
+    if (typeof text !== 'string' || !text.trim())
+      return res.status(503).json({ message: 'Draft unavailable' });
+    const supplied = JSON.stringify([
+      profile?.education,
+      profile?.skills,
+      projects.map((p) => [p.title, p.description, p.techStack]),
+    ]).toLowerCase();
+    const metrics = text.match(/\b\d+(?:\.\d+)?\s*(?:%|x\b|users\b|customers\b|ms\b|downloads\b)/gi) || [];
+    const other = await ProjectItem.find({
+      userId: req.user._id,
+      _id: { $nin: projects.map((p) => p.id) },
+    }).select('title');
+    if (
+      metrics.some((m) => !supplied.includes(m.toLowerCase())) ||
+      other.some((p) => p.title?.length > 3 && text.toLowerCase().includes(p.title.toLowerCase())) ||
+      /\b(?:won|awarded|certified by|first place)\b/i.test(text)
+    )
+      return res.status(422).json({
+        message:
+          'Unsupported metric, achievement or project in draft. Retry or enter verified claims manually.',
+      });
+    return productive(req, res, { generatedDraft: text });
   } catch (err) {
     console.error('Generate resume draft error:', err);
     return res.status(500).json({ message: 'Failed to generate resume draft' });

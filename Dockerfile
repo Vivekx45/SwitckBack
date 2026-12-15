@@ -19,6 +19,7 @@ COPY apps/api/package.json apps/api/pnpm-lock.yaml ./
 RUN pnpm install --frozen-lockfile --prod
 
 FROM node:24-bookworm-slim
+RUN apt-get update && apt-get install -y --no-install-recommends fonts-dejavu-core fonts-lohit-deva && rm -rf /var/lib/apt/lists/*
 ENV NODE_ENV=production STATIC_DIR=/app/public
 WORKDIR /app/apps/api
 COPY --from=api-deps /app/ /app/

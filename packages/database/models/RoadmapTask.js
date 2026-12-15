@@ -5,6 +5,8 @@ const roadmapTaskSchema = new mongoose.Schema(
     topicId: String,
     minutes: Number,
     remindAt: Date,
+    planVersion: String,
+    pinned: Boolean,
     userId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',

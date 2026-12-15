@@ -18,12 +18,19 @@ async function protect(req, res, next) {
       return res.status(401).json({ message: 'User not found' });
     }
 
-    if(user.onboardingCompleted){
-      try{await require('../services/planTransfer').resume(user)}
-      catch{return res.status(503).json({message:'Plan transfer pending. Retry to resume.'})}
+    if (user.onboardingCompleted) {
+      try {
+        await require('../services/planTransfer').resume(user);
+      } catch {
+        return res.status(503).json({ message: 'Plan transfer pending. Retry to resume.' });
+      }
     }
     req.user = user;
-    next();
+    try {
+      if (await require('../services/reliability').prepare(req, res)) next();
+    } catch (e) {
+      next(e);
+    }
   } catch (error) {
     return res.status(401).json({ message: 'Invalid or expired token' });
   }

@@ -32,9 +32,17 @@ router.get('/quiz/history', protect, async (req, res) => {
     .limit(50);
   res.json({ rows });
 });
+router.get('/plans/history', protect, async (req, res) => {
+  const rows = await require('../services/workspace')
+    .History.find(owner(req))
+    .select('planVersion plan.targetRole results createdAt')
+    .sort({ _id: -1 })
+    .limit(20);
+  res.json({ rows });
+});
 router.get('/plans/archive', protect, async (req, res) => {
   const archive = await Preview.find({ ...owner(req), state: 'archived' })
-    .select('old.plan.targetRole old.map.weeks old.tasks.title createdAt')
+    .select('old.profile.activeVersion old.plan.targetRole old.map.weeks old.tasks.title createdAt')
     .sort({ _id: -1 })
     .limit(20);
   res.json({ archive });
@@ -99,22 +107,27 @@ router.post('/plans/confirm', protect, async (req, res) => {
   const current = await state(req);
   check(JSON.stringify(current) === JSON.stringify(old), 'Workspace changed. Preview again.', 409);
   const ids = new Set(req.body.selected || []);
-  const remaining=[...topics(old.map)]
-  const transferTopic=t=>{
-    const index=remaining.findIndex(x=>x.title.trim().toLowerCase()===t.title.trim().toLowerCase())
-    const source=index<0?null:remaining.splice(index,1)[0]
-    return {_id:source?._id,title:t.title,resourceName:t.resourceName,resourceUrl:t.resourceUrl,
-    isCompleted:Boolean(source?.isCompleted&&ids.has(String(source._id)))}
-  }
+  const remaining = [...topics(old.map)];
+  const transferTopic = (t) => {
+    const index = remaining.findIndex((x) => x.title.trim().toLowerCase() === t.title.trim().toLowerCase());
+    const source = index < 0 ? null : remaining.splice(index, 1)[0];
+    return {
+      _id: source?._id,
+      title: t.title,
+      resourceName: t.resourceName,
+      resourceUrl: t.resourceUrl,
+      isCompleted: Boolean(source?.isCompleted && ids.has(String(source._id))),
+    };
+  };
   const weeks = map.weeks.map((w) => ({
     ...w,
-    topics:w.topics.map(transferTopic),
+    topics: w.topics.map(transferTopic),
   }));
   const switching = plan.targetRole !== old.plan.targetRole;
   const data = { sample: false, targetRole: plan.targetRole, weeklyHours: old.profile.weeklyHours, weeks };
-  const validated=new LearningRoadmap({...q,...data})
-  await validated.validate()
-  data.weeks=validated.toObject().weeks
+  const validated = new LearningRoadmap({ ...q, ...data });
+  await validated.validate();
+  data.weeks = validated.toObject().weeks;
   const patch = Object.fromEntries(
     [
       'targetRole',
@@ -128,14 +141,21 @@ router.post('/plans/confirm', protect, async (req, res) => {
     ].map((k) => [k, plan[k]]),
   );
   await new CareerPlan({ ...q, ...patch }).validate();
-  const transfer={roadmap:data,selected:[...ids],since:switching?new Date():null}
-  const prepared=await Preview.updateOne({_id:draft.id,state:'ready'},{$set:{state:'prepared',transfer},$unset:{expiresAt:1}})
-  check(prepared.modifiedCount,'Preview already applied',409)
-  const locked=await CareerPlan.findOneAndUpdate({...q,updatedAt:draft.base,pendingTransfer:{$exists:false}},{...patch,pendingTransfer:draft.id},{returnDocument:'after'})
-  if(!locked)await Preview.updateOne({_id:draft.id},{state:'stale',expiresAt:new Date()})
-  check(locked,'Preview already applied',409)
-  const saved=await require('../services/planTransfer').finish(req.user._id,draft.id)
-  locked.pendingTransfer=undefined
+  const transfer = { roadmap: data, selected: [...ids], since: switching ? new Date() : null };
+  const prepared = await Preview.updateOne(
+    { _id: draft.id, state: 'ready' },
+    { $set: { state: 'prepared', transfer }, $unset: { expiresAt: 1 } },
+  );
+  check(prepared.modifiedCount, 'Preview already applied', 409);
+  const locked = await CareerPlan.findOneAndUpdate(
+    { ...q, updatedAt: draft.base, pendingTransfer: { $exists: false } },
+    { ...patch, pendingTransfer: draft.id },
+    { returnDocument: 'after' },
+  );
+  if (!locked) await Preview.updateOne({ _id: draft.id }, { state: 'stale', expiresAt: new Date() });
+  check(locked, 'Preview already applied', 409);
+  const saved = await require('../services/planTransfer').finish(req.user._id, draft.id);
+  locked.pendingTransfer = undefined;
   return productive(req, res, { plan: locked, map: saved });
 });
 module.exports = router;

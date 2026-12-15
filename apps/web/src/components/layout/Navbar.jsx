@@ -18,6 +18,6 @@ export function Navbar({ onOpenAuth }) {
         <Button size="icon" variant="ghost" aria-label="Toggle menu" aria-expanded={open} className="md:hidden" onClick={() => setOpen(!open)}>{open ? <X/> : <Menu/>}</Button>
       </div>
     </div>
-    {open && <nav aria-label="Mobile" className="page-width grid gap-1 border-t border-line py-3 text-sm md:hidden">{navigation}<button className="py-2 text-left" onClick={() => {setOpen(false); onOpenAuth('demo');}}>Explore demo</button></nav>}
+    {open && <nav aria-label="Mobile" className="page-width grid gap-1 border-t border-line py-3 text-sm md:hidden">{navigation}{import.meta.env.VITE_PUBLIC_HOST!=='true'&&<button className="py-2 text-left" onClick={() => {setOpen(false); onOpenAuth('demo');}}>Explore demo</button>}</nav>}
   </header>;
 }

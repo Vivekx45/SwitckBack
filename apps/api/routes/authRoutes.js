@@ -132,6 +132,7 @@ router.post('/google', async (req, res) => {
 
 // POST /api/auth/demo — Create or Resume a Unique Demo ID Account
 router.post('/demo', async (req, res) => {
+  if (process.env.VERCEL) return res.status(403).json({ message: 'Use a verified account on this site.' });
   try {
     const rawDemoId = (req.body.demoId || '').trim().toLowerCase();
     if (!rawDemoId || rawDemoId.length < 3 || !/^[a-z0-9_-]+$/.test(rawDemoId)) {

@@ -101,6 +101,7 @@ export function TaskForm({ task = {}, done }) {
     <Fields
       fields={{
         title: 'Task',
+        placement: ['Scheduling', null, ['Flexible', 'Pinned']],
         date: ['Study date', 'date'],
         category: ['Category', null, ['daily', 'weekly', 'milestone']],
         priority: ['Priority', null, ['High', 'Medium', 'Low']],
@@ -109,6 +110,7 @@ export function TaskForm({ task = {}, done }) {
       }}
       initial={{
         title: task.title,
+        placement: task.pinned ? 'Pinned' : 'Flexible',
         priority: task.priority || 'Medium',
         category: task.category || 'daily',
         minutes: task.minutes || 30,
@@ -124,6 +126,8 @@ export function TaskForm({ task = {}, done }) {
         const body = {
           ...d,
           topicId: task.topicId,
+          pinned: d.placement === 'Pinned',
+          planVersion: task.planVersion,
           scheduledDate: new Date(d.date + 'T12:00:00').toISOString(),
           remindAt: d.reminder ? new Date(d.reminder).toISOString() : null,
         };

@@ -1,0 +1,26 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npx --yes pnpm@10.32.1 --dir packages/database install --frozen-lockfile --prod && npx --yes pnpm@10.32.1 --dir apps/api install --frozen-lockfile --prod && npx --yes pnpm@10.32.1 --dir apps/web install --frozen-lockfile",
+  "buildCommand": "VITE_API_URL=/api VITE_PUBLIC_HOST=true npm --prefix apps/web run build",
+  "outputDirectory": "apps/web/dist",
+  "functions": {
+    "api/index.js": {
+      "maxDuration": 120
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "/api/index"
+    },
+    {
+      "source": "/dashboard",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/onboarding",
+      "destination": "/index.html"
+    }
+  ]
+}

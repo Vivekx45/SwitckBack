@@ -155,15 +155,23 @@ export function Progress({ refresh, retest, role, data }) {
           <div className="capitalize" key={k}>
             {k} · {w}%<p>{data.parts[k] ?? 'Unassessed'}</p>
             <progress aria-label={k} max="100" value={data.parts[k] || 0} />
-            {data.contributions?.[k]!=null&&<small>{data.contributions[k]} points</small>}
+            {data.contributions?.[k] != null && <small>{data.contributions[k]} points</small>}
           </div>
         ))}
       </div>
       <details>
         <summary>How your score changed</summary>
-        <p>Each measured category contributes its score multiplied by its weight, divided by total measured weight. Unassessed categories are excluded.</p>
-        {data.previous!=null&&<p>Previous readiness {data.previous}/100</p>}
-        {data.differences?.map(d=><p key={d.key}>{d.key} · {d.was??'Unassessed'} → {d.now??'Unassessed'}</p>)}
+        <p>
+          Each measured category contributes its score multiplied by its weight, divided by total measured
+          weight. Unassessed categories are excluded.
+        </p>
+        {data.milestoneEligible && data.score >= 80 && <p>Readiness milestone reached · 80 or higher</p>}
+        {data.previous != null && <p>Previous readiness {data.previous}/100</p>}
+        {data.differences?.map((d) => (
+          <p key={d.key}>
+            {d.key} · {d.was ?? 'Unassessed'} → {d.now ?? 'Unassessed'}
+          </p>
+        ))}
       </details>
       <details>
         <summary>Quiz history and retests ({rows.length})</summary>
@@ -192,6 +200,7 @@ export function Progress({ refresh, retest, role, data }) {
 }
 export default function Settings({ profile, zone }) {
   const { user, logout } = useAuth();
+  const { rows: history = [] } = useData('/plans/history');
   const { archive = [] } = useData('/plans/archive');
   const [p, set] = useState({
     ...profile,
@@ -234,6 +243,15 @@ export default function Settings({ profile, zone }) {
               <summary>
                 {a.old.plan.targetRole} · {new Date(a.createdAt).toLocaleDateString()}
               </summary>
+              {history
+                .filter((v) => v.planVersion === (a.old.profile?.activeVersion || 'initial'))
+                .map((v) => (
+                  <p key={v._id}>
+                    {Object.entries(v.results)
+                      .map(([label, items]) => label + ' · ' + items.length)
+                      .join(' / ')}
+                  </p>
+                ))}
               {a.old.map?.weeks
                 .flatMap((w) => w.topics)
                 .map((t) => (

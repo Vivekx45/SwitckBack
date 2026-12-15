@@ -17,6 +17,7 @@ const weekSchema = new mongoose.Schema({
 
 const learningRoadmapSchema = new mongoose.Schema(
   {
+    planVersion: String,
     userId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',

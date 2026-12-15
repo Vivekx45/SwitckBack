@@ -33,7 +33,34 @@ function runLocal(payload) {
   });
 }
 
+async function runVercel(source, stdin) {
+  const { Sandbox } = await import('@vercel/sandbox');
+  const sandbox = await Sandbox.create({
+    persistent: false,
+    networkPolicy: 'deny-all',
+    timeout: 30000,
+    resources: { vcpus: 1 },
+  });
+  try {
+    await sandbox.writeFiles([
+      { path: 'solution.py', content: Buffer.from(source) },
+      { path: 'input.txt', content: Buffer.from(stdin + '\n') },
+    ]);
+    const result = await sandbox.runCommand('bash', [
+      '-c',
+      'ulimit -f 32 -t 2 -v 163840; timeout -k 1 5 python3 -I -S -B solution.py <input.txt >output.txt 2>/dev/null; rc=$?; head -c 32768 output.txt; exit "$rc"',
+    ]);
+    if ([126, 127].includes(result.exitCode)) throw Error('Sandbox runtime unavailable');
+    return {
+      status: { id: result.exitCode === 0 ? 3 : result.exitCode === 124 ? 5 : 11 },
+      stdout: await result.stdout(),
+    };
+  } finally {
+    await sandbox.stop().catch(() => {});
+  }
+}
 async function execute(source_code, stdin) {
+  if (process.env.VERCEL && !process.env.RUNNER_URL) return runVercel(source_code, stdin);
   if (!process.env.RUNNER_URL) return runLocal({ source_code, stdin });
   const response = await fetch(process.env.RUNNER_URL + '/submissions?wait=true', {
     method: 'POST',

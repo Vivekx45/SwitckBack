@@ -151,12 +151,14 @@ router.delete('/account', protect, async (req, res) => {
   await purge(user._id);
   res.json({ deleted: true });
 });
-setInterval(async () => {
+async function retryDeletion() {
   if (mongoose.connection.readyState === 1)
     try {
       for (const u of await User.find({ deleting: true })) await purge(u._id);
     } catch {
       console.warn('Deletion will retry');
     }
-}, 60000).unref();
+}
+if (!process.env.VERCEL) setInterval(retryDeletion, 60000).unref();
+router.retryDeletion = retryDeletion;
 module.exports = router;

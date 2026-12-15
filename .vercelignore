@@ -1,0 +1,17 @@
+**/.env*
+**/node_modules
+**/dist
+**/build
+**/.pnpm-store
+**/*.log
+**/*.versions.jsonl
+**/*.pdf
+**/.npmrc
+.github
+docs
+apps/api/scripts
+apps/api/test
+apps/runner
+Dockerfile
+compose*.yaml
+*.md

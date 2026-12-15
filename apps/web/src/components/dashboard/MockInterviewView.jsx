@@ -22,6 +22,7 @@ export default function MockInterviewView({ onInterviewFinished }) {
     mic.start();
   }
   const { reviews = [] } = useData('/portfolio');
+  const [includeGaps, toggleGaps] = useState(true);
   const [reviewId, pick] = useState('');
   const [session, setSession] = useState(null);
   const [history, setHistory] = useState([]);
@@ -41,7 +42,7 @@ export default function MockInterviewView({ onInterviewFinished }) {
     setStarting(true);
     setError('');
     try {
-      const res = await api.post('/interview/start', { interviewType, reviewId, version, job });
+      const res = await api.post('/interview/start', { interviewType, reviewId, version, job, includeGaps });
       setSession(res.data.session);
     } catch (err) {
       setError(err.friendlyMessage || 'Failed to start mock interview.');
@@ -108,6 +109,23 @@ export default function MockInterviewView({ onInterviewFinished }) {
                 ))}
               </select>
               <p>{versions.find((v) => v._id === version)?.text}</p>
+              <label>
+                <input type="checkbox" checked={includeGaps} onChange={(e) => toggleGaps(e.target.checked)} />{' '}
+                Include career plan skill gaps
+              </label>
+              {jobs
+                .filter((j) => j._id === job && j.sourceDate)
+                .map((j) => (
+                  <p key={j._id}>
+                    Generated practice for {j.employer} based on the listing dated {j.sourceDate.slice(0, 10)}{' '}
+                    · {j.source}
+                  </p>
+                ))}
+              {jobs
+                .find((v) => v._id === job)
+                ?.practice?.map((q) => (
+                  <p key={q}>Practice · {q}</p>
+                ))}
               <p>{jobs.find((v) => v._id === job)?.description}</p>
             </details>
           </div>
@@ -223,6 +241,12 @@ export default function MockInterviewView({ onInterviewFinished }) {
                   </span>
                 </div>
                 <p className="mt-2 text-xs text-ink leading-relaxed">{session.finalSummary}</p>
+                <p>Communication · {session.communicationScore ?? 'Pending'}</p>
+                {Object.entries(session.rubric || {}).map(([k, v]) => (
+                  <p key={k}>
+                    {k} · {v}
+                  </p>
+                ))}
               </div>
             ) : (
               <form onSubmit={handleRespond} className="flex flex-wrap gap-2">

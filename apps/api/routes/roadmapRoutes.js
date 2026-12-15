@@ -17,6 +17,7 @@ router.get('/', protect, async (req, res) => {
       ]);
       const aiData = await generateLearningRoadmap(profile?.toObject() || {}, careerPlan?.toObject() || {});
       roadmap = await LearningRoadmap.create({
+        planVersion: req.planVersion,
         sample: Boolean(aiData.isFallback),
         userId: req.user._id,
         targetRole: careerPlan?.targetRole || profile?.careerGoal || 'Full Stack Developer',
@@ -70,6 +71,7 @@ router.post('/generate', protect, async (req, res) => {
         targetRole: careerPlan?.targetRole || profile?.careerGoal || 'Full Stack Developer',
         weeklyHours: profile?.weeklyHours || 10,
         weeks: aiData.weeks || [],
+        planVersion: req.planVersion,
         sample: false,
       },
       { upsert: !existing, runValidators: true, returnDocument: 'after' },

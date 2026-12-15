@@ -24,6 +24,7 @@ const Share = model('ShareGrant', {
   expiry: Date,
   revoked: Boolean,
   feedback: String,
+  comments: [{ author: String, at: Date, design: String, testing: String, feedback: String }],
 });
 const Group = model('StudyGroup', { title: String, blocked: Boolean });
 const Join = model('StudyGroupMember', { group: String, muted: Boolean, milestone: String }, [
@@ -36,6 +37,8 @@ const Drive = model('PlacementDrive', {
   title: String,
   employer: String,
   skills: [String],
+  degree: String,
+  year: String,
   deadline: Date,
   source: String,
 });
@@ -43,6 +46,39 @@ const Opt = model('DriveConsent', { drive: String, org: String, job: String }, [
   [{ userId: 1, drive: 1 }, { unique: true }],
 ]);
 const Badge = model('Achievement', { title: String }, [[{ userId: 1, title: 1 }, { unique: true }]]);
+function eligibility(d, profile) {
+  const matched = [],
+    missing = [],
+    unknown = [];
+  for (const key of ['degree', 'year']) {
+    if (!d[key]) continue;
+    const value = profile?.education?.[key]?.trim();
+    const list = !value ? unknown : value.toLowerCase() === d[key].toLowerCase() ? matched : missing;
+    list.push(key + ' ' + d[key]);
+  }
+  const eligible = !missing.length && !unknown.length;
+  for (const skill of d.skills) {
+    const list = !profile?.skills.length
+      ? unknown
+      : profile.skills.some((x) => x.name.trim().toLowerCase() === skill.toLowerCase())
+        ? matched
+        : missing;
+    list.push(skill);
+  }
+  return { eligible, matched, missing, unknown };
+}
+async function earned(q) {
+  const badges = [];
+  if (await SkillQuiz.exists({ ...q, assessed: true, completedAt: { $ne: null } }))
+    badges.push('First assessment');
+  if (await InterviewSession.exists({ ...q, assessed: true, status: 'completed' }))
+    badges.push('Interview practice');
+  if ((await Event.distinct('day', q)).length >= 7) badges.push('Seven productive days');
+  for (const title of badges)
+    await Badge.updateOne({ ...q, title }, { $setOnInsert: { title } }, { upsert: true });
+  return badges;
+}
+router.earned = earned;
 function admin(req) {
   if (req.user.accountType !== 'user') return false;
   const email = process.env.ADMIN_EMAIL?.trim().toLowerCase();
@@ -68,14 +104,7 @@ router.get('/community', protect, async (req, res) => {
   const mentors = await Member.find({ org: { $in: ids }, role: 'mentor' });
   const groups = await Group.find({ blocked: { $ne: true } }).select('title');
   const joined = await Join.find(q);
-  const badges = [];
-  if (await SkillQuiz.exists({ ...q, assessed: true, completedAt: { $ne: null } }))
-    badges.push('First assessment');
-  if (await InterviewSession.exists({ ...q, assessed: true, status: 'completed' }))
-    badges.push('Interview practice');
-  if ((await Event.distinct('day', q)).length >= 7) badges.push('Seven productive days');
-  for (const title of badges)
-    await Badge.updateOne({ ...q, title }, { $setOnInsert: { title } }, { upsert: true });
+  const badges = await earned(q);
   const profile = await Profile.findOne(q);
   const drives = await Drive.find({ org: { $in: ids } });
   res.json({
@@ -99,7 +128,7 @@ router.get('/community', protect, async (req, res) => {
     consents: await Opt.find(q),
     drives: drives.map((d) => ({
       ...d.toObject(),
-      missing: d.skills.filter((s) => !profile?.skills.some((x) => x.name.toLowerCase() === s.toLowerCase())),
+      ...eligibility(d, profile),
     })),
   });
 });
@@ -169,10 +198,19 @@ router.get('/mentor/reviews', protect, async (req, res) =>
 router.post('/mentor/reviews/:id/feedback', protect, async (req, res) => {
   const grant = (await permitted(req)).find((x) => x.id === req.params.id);
   check(grant, 'Access expired', 403);
-  await Share.updateOne(
+  const feedback = str(req.body.feedback, 2000);
+  const comment = {
+    feedback,
+    author: req.user.name || 'Mentor',
+    at: new Date(),
+    design: req.body.design ? str(req.body.design, 1000) : undefined,
+    testing: req.body.testing ? str(req.body.testing, 1000) : undefined,
+  };
+  const result = await Share.updateOne(
     { _id: grant.id, revoked: { $ne: true }, expiry: { $gt: new Date() } },
-    { feedback: str(req.body.feedback, 2000) },
+    { $set: { feedback }, $push: { comments: comment } },
   );
+  check(result.matchedCount, 'Access expired', 403);
   res.json({ ok: true });
 });
 router.post('/organizations/:id/drives', protect, async (req, res) => {
@@ -180,7 +218,10 @@ router.post('/organizations/:id/drives', protect, async (req, res) => {
   await access(req, org, 'officer');
   const { title, employer, skills, deadline, source } = req.body;
   check(Date.parse(deadline) > Date.now(), 'Choose a future deadline');
+  check(typeof skills === 'string' && skills.split(',').some((x) => x.trim()), 'List at least one skill');
   const drive = await Drive.create({
+    degree: req.body.degree ? str(req.body.degree, 80) : undefined,
+    year: req.body.year ? str(req.body.year, 50) : undefined,
     ...owner(req),
     org,
     title: str(title),
@@ -195,6 +236,17 @@ router.post('/organizations/:id/drives', protect, async (req, res) => {
   await audit(req, drive.id);
   res.json({ drive });
 });
+router.patch('/drives/:id/deadline', protect, async (req, res) => {
+  const drive = await Drive.findById(req.params.id);
+  check(drive, 'Unavailable', 404);
+  await access(req, drive.org, 'officer');
+  check(Date.parse(req.body.deadline) > Date.now(), 'Choose a future deadline');
+  drive.deadline = req.body.deadline;
+  await drive.save();
+  await Job.updateMany({ driveId: drive.id }, { deadline: drive.deadline });
+  await audit(req, drive.id);
+  res.json({ drive });
+});
 router.post('/drives/:id/consent', protect, async (req, res) => {
   const q = { ...owner(req), drive: req.params.id };
   if (!req.body.consent) {
@@ -204,16 +256,27 @@ router.post('/drives/:id/consent', protect, async (req, res) => {
   const d = await Drive.findById(req.params.id);
   check(d && d.deadline > new Date(), 'Drive closed');
   await access(req, d.org);
+  check(
+    req.body.consent === true && eligibility(d, await Profile.findOne(owner(req))).eligible,
+    'Confirm the required degree and year in your profile',
+    403,
+  );
   check(!(await Opt.exists(q)), 'Already participating', 409);
-  const job = await Job.create({
-    ...owner(req),
-    title: d.title,
-    employer: d.employer,
-    description: d.skills.join(', '),
-    requirements: d.skills,
-    deadline: d.deadline,
-    source: d.source,
-  });
+  const job = await Job.findOneAndUpdate(
+    { ...owner(req), driveId: d.id },
+    {
+      $set: {
+        ...owner(req),
+        title: d.title,
+        employer: d.employer,
+        description: d.skills.join(', '),
+        requirements: d.skills,
+        deadline: d.deadline,
+        source: d.source,
+      },
+    },
+    { upsert: true, returnDocument: 'after' },
+  );
   await Opt.create({ ...q, org: d.org, job: job.id });
   res.json({ job });
 });
@@ -225,11 +288,24 @@ router.get('/organizations/:id/reports', protect, async (req, res) => {
   const summary = {};
   if (people.length >= 5) {
     const profiles = await Profile.find({ userId: { $in: people } });
-    const skills = await Drive.distinct('skills', { org });
+    const consent = await Opt.find({ org, userId: { $in: people } });
+    const drives = await Drive.find({ org, _id: { $in: consent.map((c) => c.drive) } });
+    const byDrive = new Map(drives.map((d) => [d.id, d.skills]));
+    const audience = new Map();
+    for (const entry of consent)
+      for (const skill of byDrive.get(entry.drive) || []) {
+        if (!audience.has(skill)) audience.set(skill, new Set());
+        audience.get(skill).add(String(entry.userId));
+      }
+    const skills = [...audience.keys()];
     summary.participants = people.length;
     summary.needs = skills.filter(
       (s) =>
-        profiles.filter((p) => !p.skills.some((x) => x.name.toLowerCase() === s.toLowerCase())).length >= 5,
+        profiles.filter(
+          (p) =>
+            audience.get(s).has(String(p.userId)) &&
+            !p.skills.some((x) => x.name.toLowerCase() === s.toLowerCase()),
+        ).length >= 5,
     );
   }
   res.json(summary);
@@ -241,7 +317,7 @@ router.get('/admin/usage', protect, async (req, res) => {
     { $group: { _id: '$action', count: { $sum: 1 } } },
   ]);
   res.json({
-    usage: require('../services/assessment').usage,
+    usage: await require('../services/assessment').totals(),
     services: {
       assessment: Boolean(process.env.GEMINI_API_KEY),
       runner: Boolean(process.env.RUNNER_URL || process.env.RUNNER_SOCKET),
@@ -275,6 +351,7 @@ router.post('/admin/manage', protect, async (req, res) => {
       await Opt.deleteMany({ userId, org });
     } else {
       check(['student', 'mentor', 'officer'].includes(role));
+      if (role !== 'mentor') await Share.updateMany({ org, mentor: userId }, { revoked: true });
       await Member.updateOne({ userId, org }, { role }, { upsert: true });
     }
   }

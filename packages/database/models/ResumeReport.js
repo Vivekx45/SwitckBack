@@ -4,6 +4,7 @@ const resumeReportSchema = new mongoose.Schema(
   {
     assessed: Boolean,
     versionId: String,
+    planVersion: String,
     userId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',

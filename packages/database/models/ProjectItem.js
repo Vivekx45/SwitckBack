@@ -2,6 +2,7 @@ const mongoose = require('mongoose');
 
 const projectItemSchema = new mongoose.Schema(
   {
+    planVersion: String,
     userId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
@@ -25,7 +26,7 @@ const projectItemSchema = new mongoose.Schema(
     },
     githubUrl: { type: String, default: '' },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 module.exports = mongoose.models.ProjectItem || mongoose.model('ProjectItem', projectItemSchema);
