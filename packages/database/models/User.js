@@ -2,6 +2,11 @@ const mongoose = require('mongoose');
 
 const userSchema = new mongoose.Schema(
   {
+    sessionVersion: { type: Number, default: 0 },
+    zone: String,
+    planSince: Date,
+    verified: Boolean,
+    deleting: Boolean,
     name: {
       type: String,
       required: true,
@@ -43,7 +48,7 @@ const userSchema = new mongoose.Schema(
       default: false,
     },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 module.exports = mongoose.models.User || mongoose.model('User', userSchema);

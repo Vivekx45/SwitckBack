@@ -2,6 +2,9 @@ const mongoose = require('mongoose');
 
 const skillQuizSchema = new mongoose.Schema(
   {
+    assessed: Boolean,
+    results: Object,
+    difficulty: String,planVersion:String,
     userId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
@@ -16,7 +19,7 @@ const skillQuizSchema = new mongoose.Schema(
         question: String,
         options: [String],
         correctIndex: Number,
-        skillTag: String,
+        skillTag: String,skillId:String,
         explanation: String,
         userAnswer: { type: Number, default: null },
       },
@@ -30,7 +33,7 @@ const skillQuizSchema = new mongoose.Schema(
       default: null,
     },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 module.exports = mongoose.models.SkillQuiz || mongoose.model('SkillQuiz', skillQuizSchema);

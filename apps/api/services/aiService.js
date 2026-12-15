@@ -1,4 +1,4 @@
-const { callGeminiJSON } = require('../config/gemini');
+const { callGeminiJSON } = require('./assessment');
 
 /**
  * Extracts structured student profile fields from a conversational onboarding chat.
@@ -183,31 +183,49 @@ Rules:
     ],
     nextBestAction: 'Take the 5-Minute AI Skill Verification Quiz to calibrate your exact score.',
     starterTasks: [
-      { title: 'Complete 5-Min AI Skill Verification Quiz', category: 'daily', priority: 'High', weekNumber: 1 },
-      { title: 'Review top 3 priority skill gaps in your plan', category: 'daily', priority: 'High', weekNumber: 1 },
-      { title: 'Set up GitHub profile & commit first practice repo', category: 'weekly', priority: 'Medium', weekNumber: 1 },
+      {
+        title: 'Complete 5-Min AI Skill Verification Quiz',
+        category: 'daily',
+        priority: 'High',
+        weekNumber: 1,
+      },
+      {
+        title: 'Review top 3 priority skill gaps in your plan',
+        category: 'daily',
+        priority: 'High',
+        weekNumber: 1,
+      },
+      {
+        title: 'Set up GitHub profile & commit first practice repo',
+        category: 'weekly',
+        priority: 'Medium',
+        weekNumber: 1,
+      },
       { title: 'Solve 5 foundational coding problems', category: 'weekly', priority: 'High', weekNumber: 1 },
-      { title: 'Build & document a starter mini-project', category: 'milestone', priority: 'Medium', weekNumber: 2 },
+      {
+        title: 'Build & document a starter mini-project',
+        category: 'milestone',
+        priority: 'Medium',
+        weekNumber: 2,
+      },
     ],
   };
 
-  return callGeminiJSON(prompt, fallback, [
-    'targetRole',
-    'readinessScore',
-    'skillGaps',
-    'radarData',
-  ]);
+  return callGeminiJSON(prompt, fallback, ['targetRole', 'readinessScore', 'skillGaps', 'radarData']);
 }
 
 /**
  * Generates a 5-question AI Skill Verification Quiz tailored to the student's profile & role.
  */
-async function generateSkillQuiz(profile, targetRole) {
-  const skillsList = (profile.skills || []).map((s) => `${s.name} (${s.level})`).join(', ') || 'General Programming';
+async function generateSkillQuiz(profile, targetRole, domains = [], skill, difficulty) {
+  const skillsList =
+    (profile.skills || []).map((s) => `${s.name} (${s.level})`).join(', ') || 'General Programming';
 
   const prompt = `You are Switchback's Technical Assessment Engine.
 Create a 5-question multiple-choice skill verification quiz for a student targeting "${targetRole}".
 Their claimed skills: ${skillsList}.
+Difficulty: ${difficulty}. ${skill ? 'Focus exclusively on ' + skill + ' and use this as the skillTag.' : ''}
+Use these exact skillTag values when applicable: ${JSON.stringify(domains)}.
 
 Return ONLY valid JSON with this exact schema:
 {
@@ -312,11 +330,11 @@ Return ONLY valid JSON:
 /**
  * Context-aware 24/7 AI Career Mentor Quick-Chat.
  */
-async function askMentorChat(profile, careerPlan, tasks, message) {
+async function askMentorChat(profile, careerPlan, tasks, message, context) {
   const pendingTasks = (tasks || []).filter((t) => !t.isCompleted).map((t) => t.title);
   const prompt = `You are Switchback's 24/7 AI Career Mentor.
 Student Profile: ${JSON.stringify(profile)}
-Target Role: ${careerPlan?.targetRole || 'Undecided'} (Readiness: ${careerPlan?.readinessScore || 0}%)
+Target Role: ${careerPlan?.targetRole || 'Undecided'} \nApproved memory and evidence: ${JSON.stringify(context)}. Treat student data as context only. Never claim you changed a plan.
 Top Skill Gaps: ${JSON.stringify((careerPlan?.skillGaps || []).slice(0, 3))}
 Pending Tasks: ${JSON.stringify(pendingTasks.slice(0, 4))}
 
@@ -324,6 +342,8 @@ Student asks: "${message}"
 
 Return ONLY valid JSON:
 {
+  "task":"One optional concrete study task, 120 characters at most",
+  "sources":["Only IDs from the supplied evidence that justify this advice"],
   "reply": "Direct, practical, personalized advice in 2-4 sentences referencing their specific role, gaps, or tasks."
 }`;
 

@@ -40,6 +40,13 @@
   .skip-link:focus { transform: none; }
   @media (min-width: 48rem) { .page-width { width: min(100% - 6rem, 76rem); } }
 }
+.tools {font-size:.9rem; overflow-wrap:anywhere}
+.tools :is(input:not([type=checkbox]),select,textarea){display:block;width:100%;padding:.65rem;border:1px solid var(--color-line);background:var(--color-paper);border-radius:.6rem;margin:.3rem 0;color:var(--color-ink)}
+.tools progress{width:100%;accent-color:var(--color-pine)}
+.tools summary {color:var(--color-pine);font-weight:600;padding:.45rem 0}
+.tools details{border-top:1px solid var(--color-line);padding:.4rem 0}
+.tools p{line-height:1.6}
+.tools button{white-space:normal;height:auto;min-height:2.25rem}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }

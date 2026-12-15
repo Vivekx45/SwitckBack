@@ -2,6 +2,9 @@ const mongoose = require('mongoose');
 
 const roadmapTaskSchema = new mongoose.Schema(
   {
+    topicId: String,
+    minutes: Number,
+    remindAt: Date,
     userId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
@@ -35,7 +38,11 @@ const roadmapTaskSchema = new mongoose.Schema(
       default: 'Medium',
     },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
+roadmapTaskSchema.index(
+  { userId: 1, topicId: 1 },
+  { unique: true, partialFilterExpression: { topicId: { $type: 'string' } } },
+);
 module.exports = mongoose.models.RoadmapTask || mongoose.model('RoadmapTask', roadmapTaskSchema);

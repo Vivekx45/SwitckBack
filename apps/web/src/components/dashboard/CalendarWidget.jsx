@@ -5,9 +5,11 @@ export default function CalendarWidget({ tasks }) {
   const today = new Date();
   const [selectedDay, setSelectedDay] = useState(today.getDate());
 
-  const year = today.getFullYear();
-  const month = today.getMonth();
-  const monthName = today.toLocaleString('default', { month: 'long' });
+  const [offset, move] = useState(0);
+  const date = new Date(today.getFullYear(), today.getMonth() + offset, 1);
+  const year = date.getFullYear(),
+    month = date.getMonth();
+  const monthName = date.toLocaleString('default', { month: 'long' });
   const daysInMonth = new Date(year, month + 1, 0).getDate();
   const firstDayOffset = new Date(year, month, 1).getDay();
 
@@ -31,7 +33,26 @@ export default function CalendarWidget({ tasks }) {
           Study Calendar
         </h3>
         <span className="font-mono text-sm text-muted">
-          {monthName} {year}
+          <button
+            aria-label="Previous month"
+            onClick={() => {
+              move(offset - 1);
+              setSelectedDay(1);
+            }}
+          >
+            ‹{' '}
+          </button>{' '}
+          {monthName} {year}{' '}
+          <button
+            aria-label="Next month"
+            onClick={() => {
+              move(offset + 1);
+              setSelectedDay(1);
+            }}
+          >
+            {' '}
+            ›
+          </button>
         </span>
       </div>
 
@@ -48,7 +69,7 @@ export default function CalendarWidget({ tasks }) {
         {Array.from({ length: daysInMonth }).map((_, idx) => {
           const day = idx + 1;
           const hasTasks = Boolean(tasksByDay[day]?.length);
-          const isToday = day === today.getDate();
+          const isToday = !offset && day === today.getDate();
           const isSelected = day === selectedDay;
 
           return (
@@ -60,14 +81,12 @@ export default function CalendarWidget({ tasks }) {
                 isSelected
                   ? 'bg-pine text-on-accent'
                   : isToday
-                  ? 'border border-pine/50 text-pine'
-                  : 'text-ink hover:bg-wash'
+                    ? 'border border-pine/50 text-pine'
+                    : 'text-ink hover:bg-wash'
               }`}
             >
               {day}
-              {hasTasks && (
-                <span className="absolute bottom-1 h-1 w-1 rounded-full bg-pine" />
-              )}
+              {hasTasks && <span className="absolute bottom-1 h-1 w-1 rounded-full bg-pine" />}
             </button>
           );
         })}
@@ -80,7 +99,9 @@ export default function CalendarWidget({ tasks }) {
         {selectedTasks.length > 0 ? (
           <ul className="space-y-1">
             {selectedTasks.map((t) => (
-              <li key={t._id} className="truncate text-xs text-ink">• {t.title}</li>
+              <li key={t._id} className="truncate text-xs text-ink">
+                • {t.title}
+              </li>
             ))}
           </ul>
         ) : (

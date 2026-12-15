@@ -8,6 +8,7 @@ const careerPlanSchema = new mongoose.Schema(
       required: true,
       unique: true,
     },
+    pendingTransfer:String,
     targetRole: {
       type: String,
       default: 'Undecided',

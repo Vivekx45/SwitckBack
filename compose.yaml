@@ -12,10 +12,23 @@ services:
       MONGO_URI: mongodb://mongo:27017/switchback
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_APP_PASSWORD: ${SMTP_APP_PASSWORD:-}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      RUNNER_SOCKET: /run/practice/runner.sock
+      ADMIN_USER_ID: ${ADMIN_USER_ID:-}
+      RUNNER_URL: ${RUNNER_URL:-}
+      RUNNER_TOKEN: ${RUNNER_TOKEN:-}
+      MAIL_ENDPOINT: ${MAIL_ENDPOINT:-}
+      MAIL_TOKEN: ${MAIL_TOKEN:-}
+      MAIL_FROM: ${MAIL_FROM:-}
       JWT_SECRET: ${JWT_SECRET:-}
     volumes:
       - session-data:/app/state
+      - practice-socket:/run/practice:ro
     depends_on:
+      runner:
+        condition: service_healthy
       mongo:
         condition: service_healthy
     healthcheck:
@@ -24,6 +37,30 @@ services:
       timeout: 5s
       retries: 6
       start_period: 10s
+
+  runner:
+    image: python:3.13-alpine@sha256:b47659d21a60135f52f162f9a9234784dcef99bdbaf6cd57c8486bfd0eddb29d
+    command: ["python", "-I", "-B", "-S", "/runner.py"]
+    user: "0:1000"
+    network_mode: none
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [SETUID, SETGID, KILL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 12
+    mem_limit: 160m
+    memswap_limit: 160m
+    cpus: 0.75
+    init: true
+    restart: unless-stopped
+    volumes:
+      - practice-socket:/run/practice
+      - ./apps/runner/runner.py:/runner.py:ro
+    healthcheck:
+      test: ["CMD", "test", "-S", "/run/practice/runner.sock"]
+      interval: 5s
+      timeout: 3s
+      retries: 6
 
   mongo:
     image: mongo:8.0
@@ -39,3 +76,4 @@ services:
 volumes:
   mongo-data:
   session-data:
+  practice-socket:

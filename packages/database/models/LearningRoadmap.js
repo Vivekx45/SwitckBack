@@ -23,13 +23,13 @@ const learningRoadmapSchema = new mongoose.Schema(
       required: true,
       unique: true,
     },
+    sample: Boolean,
     targetRole: { type: String, required: true },
     totalWeeks: { type: Number, default: 12 },
     weeklyHours: { type: Number, default: 10 },
     weeks: { type: [weekSchema], default: [] },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
-module.exports =
-  mongoose.models.LearningRoadmap || mongoose.model('LearningRoadmap', learningRoadmapSchema);
+module.exports = mongoose.models.LearningRoadmap || mongoose.model('LearningRoadmap', learningRoadmapSchema);

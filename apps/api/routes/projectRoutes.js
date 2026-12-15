@@ -3,6 +3,7 @@ const { Profile, CareerPlan, ProjectItem } = require('../../../packages/database
 const { protect } = require('../middleware/authMiddleware');
 const { generateProjectRecommendations } = require('../services/aiPhase2Service');
 
+const { productive } = require('../services/activity');
 const router = express.Router();
 
 // GET /api/projects — Fetch or auto-generate practical projects
@@ -16,11 +17,11 @@ router.get('/', protect, async (req, res) => {
       ]);
       const aiData = await generateProjectRecommendations(
         profile?.toObject() || {},
-        careerPlan?.toObject() || {}
+        careerPlan?.toObject() || {},
       );
       const toInsert = (aiData.projects || []).map((p) => ({
-        userId: req.user._id,
         ...p,
+        userId: req.user._id,
         status: 'recommended',
       }));
       projects = await ProjectItem.insertMany(toInsert);
@@ -39,18 +40,22 @@ router.post('/generate', protect, async (req, res) => {
       Profile.findOne({ userId: req.user._id }),
       CareerPlan.findOne({ userId: req.user._id }),
     ]);
-    await ProjectItem.deleteMany({ userId: req.user._id, status: 'recommended' });
+    const previous = await ProjectItem.find({ userId: req.user._id, status: 'recommended' }).distinct('_id');
 
     const aiData = await generateProjectRecommendations(
       profile?.toObject() || {},
-      careerPlan?.toObject() || {}
+      careerPlan?.toObject() || {},
     );
     const toInsert = (aiData.projects || []).map((p) => ({
-      userId: req.user._id,
       ...p,
+      userId: req.user._id,
       status: 'recommended',
     }));
+    if (aiData.isFallback || !toInsert.length) {
+      return res.status(503).json({ message: 'Recommendations unavailable. Your projects are unchanged.' });
+    }
     await ProjectItem.insertMany(toInsert);
+    await ProjectItem.deleteMany({ userId: req.user._id, status: 'recommended', _id: { $in: previous } });
 
     const projects = await ProjectItem.find({ userId: req.user._id }).sort({ createdAt: 1 });
     return res.json({ projects });
@@ -68,13 +73,13 @@ router.patch('/:id', protect, async (req, res) => {
     if (['recommended', 'in_progress', 'completed'].includes(status)) update.status = status;
     if (typeof githubUrl === 'string') update.githubUrl = githubUrl.trim();
 
-    const project = await ProjectItem.findOneAndUpdate(
-      { _id: req.params.id, userId: req.user._id },
-      update,
-      { returnDocument: 'after' }
-    );
+    const project = await ProjectItem.findOneAndUpdate({ _id: req.params.id, userId: req.user._id }, update, {
+      returnDocument: 'after',
+    });
     if (!project) return res.status(404).json({ message: 'Project not found' });
-    return res.json({ project });
+    return update.githubUrl || ['in_progress', 'completed'].includes(update.status)
+      ? productive(req, res, { project })
+      : res.json({ project });
   } catch (err) {
     console.error('Update project error:', err);
     return res.status(500).json({ message: 'Failed to update project' });

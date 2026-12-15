@@ -3,13 +3,20 @@ const { Profile, CareerPlan, ProjectItem, ResumeReport, ActivityLog } = require(
 const { protect } = require('../middleware/authMiddleware');
 const { analyzeResumeText, generateResumeDraft } = require('../services/aiPhase2Service');
 
+const { productive } = require('../services/activity');
 const router = express.Router();
 
 // GET /api/resume/latest — Get latest ResumeReport
 router.get('/latest', protect, async (req, res) => {
   try {
-    const report = await ResumeReport.findOne({ userId: req.user._id }).sort({ createdAt: -1 });
-    return res.json({ report });
+    const report = await ResumeReport.findOne(require('../services/workspace').active(req)).sort({
+      createdAt: -1,
+    });
+    const projects = await ProjectItem.find({
+      userId: req.user._id,
+      status: { $in: ['in_progress', 'completed'] },
+    }).select('title status');
+    return res.json({ report, projects });
   } catch (err) {
     console.error('Get resume report error:', err);
     return res.status(500).json({ message: 'Failed to load resume report' });
@@ -26,10 +33,23 @@ router.post('/analyze', protect, async (req, res) => {
 
     const careerPlan = await CareerPlan.findOne({ userId: req.user._id });
     const targetRole = careerPlan?.targetRole || 'Full Stack Developer';
+    const version = req.body.versionId
+      ? await require('./employment').Version.findOne({
+          _id: req.body.versionId,
+          userId: req.user._id,
+          text: rawText.trim(),
+        })
+      : null;
     const aiResult = await analyzeResumeText(rawText.trim(), targetRole);
 
+    if (aiResult.isFallback)
+      return res
+        .status(503)
+        .json({ message: 'Resume scoring is temporarily unavailable. Please retry later.' });
     const report = await ResumeReport.create({
       userId: req.user._id,
+      assessed: true,
+      versionId: version?.id,
       rawText: rawText.trim(),
       score: aiResult.score,
       strengths: aiResult.strengths || [],
@@ -40,10 +60,10 @@ router.post('/analyze', protect, async (req, res) => {
     await ActivityLog.findOneAndUpdate(
       { userId: req.user._id },
       { $set: { resumeScore: aiResult.score } },
-      { upsert: true }
+      { upsert: true },
     );
 
-    return res.status(201).json({ report });
+    return productive(req, res.status(201), { report });
   } catch (err) {
     console.error('Analyze resume error:', err);
     return res.status(500).json({ message: 'Failed to analyze resume' });
@@ -56,16 +76,24 @@ router.post('/generate-draft', protect, async (req, res) => {
     const [profile, careerPlan, projects] = await Promise.all([
       Profile.findOne({ userId: req.user._id }),
       CareerPlan.findOne({ userId: req.user._id }),
-      ProjectItem.find({ userId: req.user._id }),
+      ProjectItem.find({
+        userId: req.user._id,
+        status: { $in: ['in_progress', 'completed'] },
+        _id: { $in: Array.isArray(req.body?.projectIds) ? req.body.projectIds : [] },
+      }),
     ]);
 
     const aiDraft = await generateResumeDraft(
       req.user,
       profile?.toObject() || {},
       careerPlan?.toObject() || {},
-      projects
+      projects,
     );
-    return res.json({ generatedDraft: aiDraft.generatedDraft });
+    if (aiDraft.isFallback)
+      return res
+        .status(503)
+        .json({ message: 'Resume drafting is temporarily unavailable. Please retry later.' });
+    return productive(req, res, { generatedDraft: aiDraft.generatedDraft });
   } catch (err) {
     console.error('Generate resume draft error:', err);
     return res.status(500).json({ message: 'Failed to generate resume draft' });

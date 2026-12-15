@@ -1,11 +1,9 @@
 const express = require('express');
 const { User, Profile, CareerPlan, RoadmapTask } = require('../../../packages/database');
 const { protect } = require('../middleware/authMiddleware');
-const {
-  processOnboardingChat,
-  generateInitialCareerPlan,
-} = require('../services/aiService');
+const { processOnboardingChat, generateInitialCareerPlan } = require('../services/aiService');
 
+const { productive } = require('../services/activity');
 const router = express.Router();
 
 // GET /api/onboarding/profile — Fetch existing profile if available
@@ -51,12 +49,10 @@ router.post('/complete', protect, async (req, res) => {
       primaryObjective = 'Internship / Placement',
     } = req.body;
 
-    // Update user name & onboardingCompleted flag
+    // Save the user only after the plan and tasks are ready.
     if (name && name.trim()) {
       req.user.name = name.trim();
     }
-    req.user.onboardingCompleted = true;
-    await req.user.save();
 
     // Upsert Profile
     const profile = await Profile.findOneAndUpdate(
@@ -73,9 +69,7 @@ router.post('/complete', protect, async (req, res) => {
           .filter((s) => s && s.name)
           .map((s) => ({
             name: s.name.trim(),
-            level: ['Beginner', 'Intermediate', 'Advanced'].includes(s.level)
-              ? s.level
-              : 'Beginner',
+            level: ['Beginner', 'Intermediate', 'Advanced'].includes(s.level) ? s.level : 'Beginner',
           })),
         interests: interests.filter(Boolean),
         careerGoal: careerGoal || 'undecided',
@@ -84,18 +78,28 @@ router.post('/complete', protect, async (req, res) => {
         targetTimeline,
         primaryObjective,
       },
-      { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true }
+      { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true },
     );
 
     // Generate AI CareerPlan & Starter Tasks
     const aiPlan = await generateInitialCareerPlan(profile.toObject());
 
+    if (aiPlan.isFallback) {
+      Object.assign(aiPlan, {
+        starterTasks: aiPlan.starterTasks?.slice(2) || [],
+        strengths: [],
+        radarData: [],
+        skillGaps: [],
+        recommendedCareers: [],
+        nextBestAction: 'Career assessment unavailable. Retry from Explore career paths when Gemini returns.',
+      });
+    }
     const careerPlan = await CareerPlan.findOneAndUpdate(
       { userId: req.user._id },
       {
         userId: req.user._id,
         targetRole: aiPlan.targetRole,
-        readinessScore: aiPlan.readinessScore,
+        readinessScore: aiPlan.isFallback ? null : aiPlan.readinessScore,
         strengths: aiPlan.strengths || [],
         skillGaps: aiPlan.skillGaps || [],
         radarData: aiPlan.radarData || [],
@@ -103,7 +107,7 @@ router.post('/complete', protect, async (req, res) => {
         nextBestAction: aiPlan.nextBestAction || '',
         isFallback: Boolean(aiPlan.isFallback),
       },
-      { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true }
+      { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true },
     );
 
     // Seed starter tasks if none exist yet
@@ -126,7 +130,9 @@ router.post('/complete', protect, async (req, res) => {
       await RoadmapTask.insertMany(tasksToInsert);
     }
 
-    return res.json({
+    req.user.onboardingCompleted = true;
+    await req.user.save();
+    return productive(req, res, {
       user: {
         id: req.user._id,
         name: req.user.name,

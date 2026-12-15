@@ -1,17 +1,9 @@
 import { useEffect, useState } from 'react';
+import EmailCode from './EmailCode';
+import { Recovery } from '../dashboard/Settings';
 import { GoogleLogin } from '@react-oauth/google';
 import { motion } from 'motion/react';
-import {
-  Mail,
-  Lock,
-  User,
-  KeyRound,
-  ArrowRight,
-  Loader2,
-  Eye,
-  EyeOff,
-  AlertCircle,
-} from 'lucide-react';
+import { Mail, Lock, User, KeyRound, ArrowRight, Loader2, Eye, EyeOff, AlertCircle } from 'lucide-react';
 import api from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { Dialog } from '../ui/Dialog';
@@ -33,11 +25,13 @@ export default function AuthModal({ open = true, initialTab = 'user', onClose })
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [demoId, setDemoId] = useState('');
+  const [challenge, promptCode] = useState(null);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
     if (open) {
+      promptCode(null);
       setAccountTab(initialTab);
       setError('');
     }
@@ -51,6 +45,10 @@ export default function AuthModal({ open = true, initialTab = 'user', onClose })
       const endpoint = authMode === 'register' ? '/auth/register' : '/auth/login';
       const payload = authMode === 'register' ? { name, email, password } : { email, password };
       const res = await api.post(endpoint, payload);
+      if (authMode === 'register') {
+        promptCode({ ...res.data, payload });
+        return;
+      }
       saveSession(res.data.token, res.data.user);
       onClose?.();
     } catch (err) {
@@ -91,6 +89,24 @@ export default function AuthModal({ open = true, initialTab = 'user', onClose })
     }
   };
 
+  if (challenge)
+    return (
+      <Dialog open={open} onClose={onClose} title="Verify email">
+        <EmailCode
+          initial={challenge}
+          email={challenge.payload.email}
+          endpoint="/auth/register/verify"
+          resend={() => api.post('/auth/register', challenge.payload)}
+          back={() => promptCode(null)}
+          done={(data) => {
+            saveSession(data.token, data.user);
+            promptCode(null);
+            setPassword('');
+            onClose?.();
+          }}
+        />
+      </Dialog>
+    );
   return (
     <Dialog open={open} onClose={onClose} title="Welcome to Switchback">
       {/* Header */}
@@ -132,9 +148,7 @@ export default function AuthModal({ open = true, initialTab = 'user', onClose })
                   layoutId="auth-account-tab"
                   transition={{ type: 'spring', stiffness: 420, damping: 32 }}
                   className={`absolute inset-0 rounded-md ${
-                    tab.id === 'demo'
-                      ? 'border border-pine/30 bg-pine/15'
-                      : 'border border-line/80 bg-wash'
+                    tab.id === 'demo' ? 'border border-pine/30 bg-pine/15' : 'border border-line/80 bg-wash'
                   }`}
                 />
               )}
@@ -156,27 +170,27 @@ export default function AuthModal({ open = true, initialTab = 'user', onClose })
 
       {accountTab === 'user' ? (
         <div>
-          {import.meta.env.VITE_GOOGLE_CLIENT_ID && (<>
-          <div className="mb-4 flex justify-center overflow-hidden rounded-lg">
-            <GoogleLogin
-              onSuccess={handleGoogleSuccess}
-              onError={() => setError('Google Sign-In was cancelled or failed.')}
-              theme="outline"
-              shape="rectangular"
-              size="large"
+          {import.meta.env.VITE_GOOGLE_CLIENT_ID && (
+            <>
+              <div className="mb-4 flex justify-center overflow-hidden rounded-lg">
+                <GoogleLogin
+                  onSuccess={handleGoogleSuccess}
+                  onError={() => setError('Google Sign-In was cancelled or failed.')}
+                  theme="outline"
+                  shape="rectangular"
+                  size="large"
+                />
+              </div>
 
-            />
-          </div>
-
-          <div className="relative my-4 flex items-center">
-            <div className="flex-grow border-t border-line" />
-            <span className="mx-3 font-mono text-[11px] uppercase tracking-wider text-muted">
-              or with email
-            </span>
-            <div className="flex-grow border-t border-line" />
-          </div>
-
-          </>)}
+              <div className="relative my-4 flex items-center">
+                <div className="flex-grow border-t border-line" />
+                <span className="mx-3 font-mono text-[11px] uppercase tracking-wider text-muted">
+                  or with email
+                </span>
+                <div className="flex-grow border-t border-line" />
+              </div>
+            </>
+          )}
           <form onSubmit={handleUserSubmit} className="space-y-3">
             {authMode === 'register' && (
               <div>
@@ -230,33 +244,24 @@ export default function AuthModal({ open = true, initialTab = 'user', onClose })
                     className="text-muted hover:text-ink transition-colors cursor-pointer"
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
                   >
-                    {showPassword ? (
-                      <EyeOff className="h-4 w-4" />
-                    ) : (
-                      <Eye className="h-4 w-4" />
-                    )}
+                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
                 }
               />
             </div>
 
-            <Button
-              type="submit"
-              variant="primary"
-              size="md"
-              disabled={submitting}
-              className="mt-1 w-full"
-            >
+            <Button type="submit" variant="primary" size="md" disabled={submitting} className="mt-1 w-full">
               {submitting ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
               ) : (
                 <>
-                  {authMode === 'register' ? 'Create Account' : 'Sign In'}
+                  {authMode === 'register' ? 'Send verification code' : 'Sign In'}
                   <ArrowRight className="h-4 w-4" />
                 </>
               )}
             </Button>
           </form>
+          {authMode === 'login' && <Recovery />}
 
           <p className="mt-4 text-center text-sm text-muted">
             {authMode === 'login' ? "Don't have an account? " : 'Already have an account? '}
@@ -275,13 +280,10 @@ export default function AuthModal({ open = true, initialTab = 'user', onClose })
       ) : (
         <form onSubmit={handleDemoSubmit} className="space-y-4">
           <div className="rounded-lg border border-pine/25 bg-pine/10 p-3.5 text-xs leading-relaxed text-pine/90">
-            <strong className="font-semibold text-pine">Fast-Track Demo Mode:</strong>{' '}
-            Enter any unique Demo ID (e.g.,{' '}
-            <code className="rounded bg-wash px-1 py-0.5 font-mono text-[11px]">
-              judge_alex
-            </code>
-            ) to explore onboarding and AI skill analysis without signup. Re-enter the same ID
-            anytime to resume.
+            <strong className="font-semibold text-pine">Fast-Track Demo Mode:</strong> Enter any unique Demo
+            ID (e.g., <code className="rounded bg-wash px-1 py-0.5 font-mono text-[11px]">judge_alex</code>)
+            to explore onboarding and AI skill analysis without signup. Re-enter the same ID anytime to
+            resume.
           </div>
 
           <div>
@@ -301,13 +303,7 @@ export default function AuthModal({ open = true, initialTab = 'user', onClose })
             />
           </div>
 
-          <Button
-            type="submit"
-            variant="emerald"
-            size="md"
-            disabled={submitting}
-            className="w-full"
-          >
+          <Button type="submit" variant="emerald" size="md" disabled={submitting} className="w-full">
             {submitting ? (
               <Loader2 className="h-4 w-4 animate-spin" />
             ) : (

@@ -1,20 +1,27 @@
+import { Compare } from './Settings';
 import { useState } from 'react';
 import { Compass, TrendingUp, Send, Loader2, CheckCircle2 } from 'lucide-react';
 import api from '../../services/api';
 import { Button } from '../ui/Button';
 import { Badge } from '../ui/Badge';
 
-export default function CareerDiscoveryPanel({ careerPlan, onRoleLocked }) {
+export default function CareerDiscoveryPanel({ careerPlan, goal, onRoleLocked }) {
+  const [compare, setCompare] = useState('');
+  const [error, setError] = useState('');
   const [question, setQuestion] = useState('');
   const [aiAnswer, setAiAnswer] = useState(null);
   const [asking, setAsking] = useState(false);
   const [lockingRole, setLockingRole] = useState('');
 
   const handleLockRole = async (roleTitle) => {
+    if (!careerPlan.isFallback) return setCompare(roleTitle);
+    setError('');
     setLockingRole(roleTitle);
     try {
       const res = await api.post('/dashboard/select-role', { targetRole: roleTitle });
       onRoleLocked(res.data.profile, res.data.careerPlan);
+    } catch (err) {
+      setError(err.friendlyMessage || 'Please retry later.');
     } finally {
       setLockingRole('');
     }
@@ -33,20 +40,28 @@ export default function CareerDiscoveryPanel({ careerPlan, onRoleLocked }) {
     }
   };
 
-  const careers = careerPlan?.recommendedCareers || [];
+  const careers = careerPlan?.isFallback ? [] : careerPlan?.recommendedCareers || [];
 
   return (
     <div className="panel p-6">
+      {compare && <Compare goal={compare} close={() => setCompare('')} />}
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Compass className="h-4 w-4 text-pine" />
-          <h2 className="text-base font-bold text-ink">
-            AI Career Discovery &amp; 2026 Market Trends
-          </h2>
+          <h2 className="text-base font-bold text-ink">Career discovery and estimated market trends</h2>
         </div>
-        <Badge variant="accent" className="font-mono">TAILORED MATCHES</Badge>
+        {careerPlan?.isFallback ? (
+          <Button disabled={Boolean(lockingRole)} onClick={() => handleLockRole(goal || 'undecided')}>
+            Retry career assessment
+          </Button>
+        ) : (
+          <Badge variant="accent" className="font-mono">
+            AI ESTIMATES
+          </Badge>
+        )}
       </div>
 
+      {error && <p role="alert">{error}</p>}
       <div className="grid gap-4 md:grid-cols-3">
         {careers.map((c) => {
           const isCurrent = careerPlan?.targetRole?.toLowerCase() === c.title?.toLowerCase();
@@ -54,9 +69,7 @@ export default function CareerDiscoveryPanel({ careerPlan, onRoleLocked }) {
             <div
               key={c.title}
               className={`flex flex-col justify-between rounded-lg border p-4 transition ${
-                isCurrent
-                  ? 'border-pine/50 bg-pine/5'
-                  : 'border-line bg-paper hover:border-line'
+                isCurrent ? 'border-pine/50 bg-pine/5' : 'border-line bg-paper hover:border-line'
               }`}
             >
               <div>

@@ -16,7 +16,8 @@ export function AuthProvider({ children }) {
     api
       .get('/auth/me')
       .then((res) => setUser(res.data.user))
-      .catch(() => {
+      .catch((e) => {
+        if (e.response?.status !== 401) return;
         localStorage.removeItem('switchback_token');
         setUser(null);
       })

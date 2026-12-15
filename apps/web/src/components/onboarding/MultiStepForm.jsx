@@ -3,14 +3,28 @@ import { Plus, X, ArrowRight, ArrowLeft, CheckCircle2 } from 'lucide-react';
 import { Button } from '../ui/Button';
 
 const QUICK_SKILLS = [
-  'Python', 'JavaScript', 'HTML/CSS', 'React', 'Node.js', 'Java',
-  'C++', 'SQL', 'Git', 'Machine Learning', 'Data Structures',
+  'Python',
+  'JavaScript',
+  'HTML/CSS',
+  'React',
+  'Node.js',
+  'Java',
+  'C++',
+  'SQL',
+  'Git',
+  'Machine Learning',
+  'Data Structures',
 ];
 
 const INTEREST_OPTIONS = [
-  'Web Development', 'Artificial Intelligence & ML', 'Data Science & Analytics',
-  'Cloud & DevOps', 'Cybersecurity', 'Mobile App Development',
-  'UI/UX Design', 'Competitive Programming',
+  'Web Development',
+  'Artificial Intelligence & ML',
+  'Data Science & Analytics',
+  'Cloud & DevOps',
+  'Cybersecurity',
+  'Mobile App Development',
+  'UI/UX Design',
+  'Competitive Programming',
 ];
 
 const CAREER_GOALS = [
@@ -24,7 +38,12 @@ const CAREER_GOALS = [
   { value: 'Cybersecurity Analyst', label: 'Cybersecurity Analyst' },
 ];
 
-export default function MultiStepForm({ profileData, onChange, onComplete }) {
+export default function MultiStepForm({
+  profileData,
+  onChange,
+  onComplete,
+  completeLabel = 'Review Profile Summary',
+}) {
   const [step, setStep] = useState(1);
   const [customSkill, setCustomSkill] = useState('');
   const [customLevel, setCustomLevel] = useState('Beginner');
@@ -37,7 +56,10 @@ export default function MultiStepForm({ profileData, onChange, onComplete }) {
     const existing = profileData.skills || [];
     const found = existing.find((s) => s.name.toLowerCase() === name.toLowerCase());
     if (found) {
-      updateField('skills', existing.filter((s) => s.name.toLowerCase() !== name.toLowerCase()));
+      updateField(
+        'skills',
+        existing.filter((s) => s.name.toLowerCase() !== name.toLowerCase()),
+      );
     } else {
       updateField('skills', [...existing, { name, level }]);
     }
@@ -46,7 +68,7 @@ export default function MultiStepForm({ profileData, onChange, onComplete }) {
   const setSkillLevel = (name, level) => {
     updateField(
       'skills',
-      (profileData.skills || []).map((s) => (s.name === name ? { ...s, level } : s))
+      (profileData.skills || []).map((s) => (s.name === name ? { ...s, level } : s)),
     );
   };
 
@@ -54,10 +76,13 @@ export default function MultiStepForm({ profileData, onChange, onComplete }) {
     e.preventDefault();
     if (!customSkill.trim()) return;
     const exists = (profileData.skills || []).some(
-      (s) => s.name.toLowerCase() === customSkill.trim().toLowerCase()
+      (s) => s.name.toLowerCase() === customSkill.trim().toLowerCase(),
     );
     if (!exists) {
-      updateField('skills', [...(profileData.skills || []), { name: customSkill.trim(), level: customLevel }]);
+      updateField('skills', [
+        ...(profileData.skills || []),
+        { name: customSkill.trim(), level: customLevel },
+      ]);
     }
     setCustomSkill('');
   };
@@ -66,7 +91,7 @@ export default function MultiStepForm({ profileData, onChange, onComplete }) {
     const existing = profileData.interests || [];
     updateField(
       'interests',
-      existing.includes(interest) ? existing.filter((i) => i !== interest) : [...existing, interest]
+      existing.includes(interest) ? existing.filter((i) => i !== interest) : [...existing, interest],
     );
   };
 
@@ -78,16 +103,12 @@ export default function MultiStepForm({ profileData, onChange, onComplete }) {
           <div key={num} className="flex flex-1 items-center">
             <div
               className={`flex h-7 w-7 items-center justify-center rounded-full font-mono text-xs font-bold transition ${
-                step >= num
-                  ? 'bg-pine text-on-accent'
-                  : 'border border-line bg-paper text-muted'
+                step >= num ? 'bg-pine text-on-accent' : 'border border-line bg-paper text-muted'
               }`}
             >
               {step > num ? <CheckCircle2 className="h-3.5 w-3.5" /> : num}
             </div>
-            {num < 4 && (
-              <div className={`mx-2 h-px flex-1 ${step > num ? 'bg-pine' : 'bg-wash'}`} />
-            )}
+            {num < 4 && <div className={`mx-2 h-px flex-1 ${step > num ? 'bg-pine' : 'bg-wash'}`} />}
           </div>
         ))}
       </div>
@@ -100,8 +121,11 @@ export default function MultiStepForm({ profileData, onChange, onComplete }) {
           </div>
 
           <div>
-            <label htmlFor="your-name" className="mb-1.5 block text-xs font-medium text-ink">Your Name</label>
-            <input id="your-name"
+            <label htmlFor="your-name" className="mb-1.5 block text-xs font-medium text-ink">
+              Your Name
+            </label>
+            <input
+              id="your-name"
               type="text"
               placeholder="e.g. Vivek Sharma"
               value={profileData.name || ''}
@@ -112,8 +136,11 @@ export default function MultiStepForm({ profileData, onChange, onComplete }) {
 
           <div className="grid gap-4 sm:grid-cols-3">
             <div>
-              <label htmlFor="degree-level" className="mb-1.5 block text-xs font-medium text-ink">Degree / Level</label>
-              <input id="degree-level"
+              <label htmlFor="degree-level" className="mb-1.5 block text-xs font-medium text-ink">
+                Degree / Level
+              </label>
+              <input
+                id="degree-level"
                 type="text"
                 placeholder="e.g. B.Tech, BCA"
                 value={profileData.education?.degree || ''}
@@ -122,8 +149,11 @@ export default function MultiStepForm({ profileData, onChange, onComplete }) {
               />
             </div>
             <div>
-              <label htmlFor="branch-stream" className="mb-1.5 block text-xs font-medium text-ink">Branch / Stream</label>
-              <input id="branch-stream"
+              <label htmlFor="branch-stream" className="mb-1.5 block text-xs font-medium text-ink">
+                Branch / Stream
+              </label>
+              <input
+                id="branch-stream"
                 type="text"
                 placeholder="e.g. Computer Science"
                 value={profileData.education?.branch || ''}
@@ -132,8 +162,11 @@ export default function MultiStepForm({ profileData, onChange, onComplete }) {
               />
             </div>
             <div>
-              <label htmlFor="current-year" className="mb-1.5 block text-xs font-medium text-ink">Current Year</label>
-              <select id="current-year"
+              <label htmlFor="current-year" className="mb-1.5 block text-xs font-medium text-ink">
+                Current Year
+              </label>
+              <select
+                id="current-year"
                 value={profileData.education?.year || ''}
                 onChange={(e) => updateEdu('year', e.target.value)}
                 className="w-full rounded-lg border border-line bg-paper px-3.5 py-2.5 text-sm text-ink focus:border-pine focus:outline-none"
@@ -161,7 +194,7 @@ export default function MultiStepForm({ profileData, onChange, onComplete }) {
           <div className="flex flex-wrap gap-2">
             {QUICK_SKILLS.map((skill) => {
               const selected = (profileData.skills || []).some(
-                (s) => s.name.toLowerCase() === skill.toLowerCase()
+                (s) => s.name.toLowerCase() === skill.toLowerCase(),
               );
               return (
                 <button
@@ -246,7 +279,8 @@ export default function MultiStepForm({ profileData, onChange, onComplete }) {
           <div>
             <h2 className="font-serif text-3xl tracking-tight text-ink">Interests &amp; Career Goal</h2>
             <p className="text-sm text-muted">
-              Not sure yet? Pick &ldquo;I&apos;m Not Sure&rdquo; and AI will guide you with today&apos;s trends.
+              Not sure yet? Pick &ldquo;I&apos;m Not Sure&rdquo; and AI will guide you with today&apos;s
+              trends.
             </p>
           </div>
 
@@ -274,8 +308,11 @@ export default function MultiStepForm({ profileData, onChange, onComplete }) {
           </div>
 
           <div>
-            <label htmlFor="target-career-goal" className="mb-1.5 block text-xs font-medium text-ink">Target Career Goal</label>
-            <select id="target-career-goal"
+            <label htmlFor="target-career-goal" className="mb-1.5 block text-xs font-medium text-ink">
+              Target Career Goal
+            </label>
+            <select
+              id="target-career-goal"
               value={profileData.careerGoal || 'undecided'}
               onChange={(e) => updateField('careerGoal', e.target.value)}
               className="w-full rounded-lg border border-line bg-paper px-3.5 py-2.5 text-sm text-ink focus:border-pine focus:outline-none"
@@ -293,7 +330,9 @@ export default function MultiStepForm({ profileData, onChange, onComplete }) {
       {step === 4 && (
         <div className="space-y-4">
           <div>
-            <h2 className="font-serif text-3xl tracking-tight text-ink">Schedule &amp; Learning Preferences</h2>
+            <h2 className="font-serif text-3xl tracking-tight text-ink">
+              Schedule &amp; Learning Preferences
+            </h2>
             <p className="text-sm text-muted">
               So your roadmap and daily/weekly tasks match your real availability.
             </p>
@@ -316,8 +355,11 @@ export default function MultiStepForm({ profileData, onChange, onComplete }) {
             </div>
 
             <div>
-              <label htmlFor="target-timeline" className="mb-1.5 block text-xs font-medium text-ink">Target Timeline</label>
-              <select id="target-timeline"
+              <label htmlFor="target-timeline" className="mb-1.5 block text-xs font-medium text-ink">
+                Target Timeline
+              </label>
+              <select
+                id="target-timeline"
                 value={profileData.targetTimeline || '12 weeks'}
                 onChange={(e) => updateField('targetTimeline', e.target.value)}
                 className="w-full rounded-lg border border-line bg-paper px-3.5 py-2.5 text-sm text-ink"
@@ -332,8 +374,11 @@ export default function MultiStepForm({ profileData, onChange, onComplete }) {
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label htmlFor="learning-style" className="mb-1.5 block text-xs font-medium text-ink">Learning Style</label>
-              <select id="learning-style"
+              <label htmlFor="learning-style" className="mb-1.5 block text-xs font-medium text-ink">
+                Learning Style
+              </label>
+              <select
+                id="learning-style"
                 value={profileData.learningStyle || 'Mixed'}
                 onChange={(e) => updateField('learningStyle', e.target.value)}
                 className="w-full rounded-lg border border-line bg-paper px-3.5 py-2.5 text-sm text-ink"
@@ -346,8 +391,11 @@ export default function MultiStepForm({ profileData, onChange, onComplete }) {
             </div>
 
             <div>
-              <label htmlFor="primary-objective" className="mb-1.5 block text-xs font-medium text-ink">Primary Objective</label>
-              <select id="primary-objective"
+              <label htmlFor="primary-objective" className="mb-1.5 block text-xs font-medium text-ink">
+                Primary Objective
+              </label>
+              <select
+                id="primary-objective"
                 value={profileData.primaryObjective || 'Internship / Placement'}
                 onChange={(e) => updateField('primaryObjective', e.target.value)}
                 className="w-full rounded-lg border border-line bg-paper px-3.5 py-2.5 text-sm text-ink"
@@ -378,7 +426,7 @@ export default function MultiStepForm({ profileData, onChange, onComplete }) {
           </Button>
         ) : (
           <Button variant="emerald" size="md" onClick={onComplete}>
-            Review Profile Summary <ArrowRight className="h-4 w-4" />
+            {completeLabel} <ArrowRight className="h-4 w-4" />
           </Button>
         )}
       </div>

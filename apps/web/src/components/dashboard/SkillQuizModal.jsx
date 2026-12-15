@@ -4,7 +4,7 @@ import { Dialog } from '../ui/Dialog';
 import api from '../../services/api';
 import { Button } from '../ui/Button';
 
-export default function SkillQuizModal({ isOpen, onClose, onQuizComplete }) {
+export default function SkillQuizModal({ skill, isOpen, onClose, onQuizComplete }) {
   const [loading, setLoading] = useState(true);
   const [quizId, setQuizId] = useState(null);
   const [targetRole, setTargetRole] = useState('');
@@ -18,11 +18,13 @@ export default function SkillQuizModal({ isOpen, onClose, onQuizComplete }) {
     if (!isOpen) return;
     setLoading(true);
     setResult(null);
+    setQuizId(null);
+    setQuestions([]);
     setAnswers({});
     setError('');
 
     api
-      .post('/quiz/generate')
+      .post('/quiz/generate', { skill })
       .then((res) => {
         setQuizId(res.data.quizId);
         setTargetRole(res.data.targetRole);
@@ -38,9 +40,7 @@ export default function SkillQuizModal({ isOpen, onClose, onQuizComplete }) {
     setSubmitting(true);
     setError('');
     try {
-      const answerArray = questions.map((_, idx) =>
-        typeof answers[idx] === 'number' ? answers[idx] : -1
-      );
+      const answerArray = questions.map((_, idx) => (typeof answers[idx] === 'number' ? answers[idx] : -1));
       const res = await api.post('/quiz/submit', { quizId, answers: answerArray });
       setResult(res.data);
       if (res.data.careerPlan) {
@@ -55,116 +55,122 @@ export default function SkillQuizModal({ isOpen, onClose, onQuizComplete }) {
 
   return (
     <Dialog title="Skill verification quiz" open={isOpen} onClose={onClose} className="max-w-2xl">
-        <div className="mb-5 flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-pine/30 bg-pine/10 text-pine">
-            <Sparkles className="h-4 w-4" />
-          </div>
-          <div>
-            <h2 className="text-base font-bold text-ink">5-Minute AI Skill Verification Quiz</h2>
-            <p className="text-sm text-muted">
-              Calibrates your verified Readiness Score for {targetRole || 'your target role'}.
+      <div className="mb-5 flex items-center gap-2.5">
+        <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-pine/30 bg-pine/10 text-pine">
+          <Sparkles className="h-4 w-4" />
+        </div>
+        <div>
+          <h2 className="text-base font-bold text-ink">5-Minute AI Skill Verification Quiz</h2>
+          <p className="text-sm text-muted">
+            Calibrates your verified Readiness Score for {targetRole || 'your target role'}.
+          </p>
+        </div>
+      </div>
+
+      {error && (
+        <div
+          role="alert"
+          className="mb-4 rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-2.5 text-xs text-error"
+        >
+          {error}
+        </div>
+      )}
+
+      {loading ? (
+        <div className="flex flex-col items-center justify-center py-14 text-sm text-muted">
+          <Loader2 className="mb-3 h-7 w-7 animate-spin text-pine" />
+          Generating personalized questions with Gemini AI...
+        </div>
+      ) : !quizId ? null : result ? (
+        <div className="space-y-4">
+          <div className="rounded-lg border border-pine/30 bg-pine/10 p-5 text-center">
+            <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-pine">
+              Quiz Completed
+            </p>
+            <p className="mt-1 font-mono text-4xl font-bold text-ink">{result.scorePercent}%</p>
+            <p className="mt-1 text-xs text-ink">
+              You answered {result.correctCount} out of {result.total} correctly. Readiness updated. Only
+              matching skill domains are adjusted.
             </p>
           </div>
-        </div>
 
-        {error && (
-          <div role="alert" className="mb-4 rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-2.5 text-xs text-error">
-            {error}
-          </div>
-        )}
-
-        {loading ? (
-          <div className="flex flex-col items-center justify-center py-14 text-sm text-muted">
-            <Loader2 className="mb-3 h-7 w-7 animate-spin text-pine" />
-            Generating personalized questions with Gemini AI...
-          </div>
-        ) : result ? (
-          <div className="space-y-4">
-            <div className="rounded-lg border border-pine/30 bg-pine/10 p-5 text-center">
-              <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-pine">
-                Quiz Completed
-              </p>
-              <p className="mt-1 font-mono text-4xl font-bold text-ink">{result.scorePercent}%</p>
-              <p className="mt-1 text-xs text-ink">
-                You answered {result.correctCount} out of {result.total} correctly. Readiness Score &amp; Skill Radar updated!
-              </p>
-            </div>
-
-            <div className="space-y-2.5">
-              {result.feedback.map((f, idx) => (
-                <div key={idx} className="rounded-lg border border-line bg-paper p-4 text-xs">
-                  <div className="flex items-start gap-2">
-                    {f.isCorrect ? (
-                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-pine" />
-                    ) : (
-                      <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-error" />
-                    )}
-                    <div>
-                      <p className="font-semibold text-ink">Q{idx + 1}. {f.question}</p>
-                      <p className="mt-1 text-muted">{f.explanation}</p>
-                    </div>
+          <div className="space-y-2.5">
+            {result.feedback.map((f, idx) => (
+              <div key={idx} className="rounded-lg border border-line bg-paper p-4 text-xs">
+                <div className="flex items-start gap-2">
+                  {f.isCorrect ? (
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-pine" />
+                  ) : (
+                    <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-error" />
+                  )}
+                  <div>
+                    <p className="font-semibold text-ink">
+                      Q{idx + 1}. {f.question}
+                    </p>
+                    <p className="mt-1 text-muted">{f.explanation}</p>
                   </div>
-                </div>
-              ))}
-            </div>
-
-            <Button variant="accent" className="w-full" onClick={onClose}>
-              Back to Dashboard
-            </Button>
-          </div>
-        ) : (
-          <div className="space-y-4">
-            {questions.map((q, qIdx) => (
-              <div key={q._id || qIdx} className="rounded-lg border border-line bg-paper p-4">
-                <div className="mb-2 flex items-center justify-between">
-                  <span className="font-mono text-xs font-semibold text-pine">
-                    Question {qIdx + 1}/{questions.length}
-                  </span>
-                  <span className="rounded border border-line bg-panel px-2 py-0.5 font-mono text-[11px] text-muted">
-                    {q.skillTag}
-                  </span>
-                </div>
-                <p className="mb-3 text-sm font-medium text-ink">{q.question}</p>
-                <div className="space-y-2">
-                  {q.options.map((opt, optIdx) => {
-                    const selected = answers[qIdx] === optIdx;
-                    return (
-                      <button
-                        key={optIdx}
-                        aria-pressed={selected}
-                        type="button"
-                        onClick={() => setAnswers((prev) => ({ ...prev, [qIdx]: optIdx }))}
-                        className={`flex w-full items-center rounded-lg border px-3.5 py-2 text-left text-xs transition cursor-pointer ${
-                          selected
-                            ? 'border-pine bg-pine/15 text-ink font-medium'
-                            : 'border-line bg-panel text-ink hover:border-line'
-                        }`}
-                      >
-                        {opt}
-                      </button>
-                    );
-                  })}
                 </div>
               </div>
             ))}
-
-            <Button
-              variant="emerald"
-              size="lg"
-              className="w-full"
-              disabled={submitting || Object.keys(answers).length < questions.length}
-              onClick={handleSubmit}
-            >
-              {submitting ? (
-                <>
-                  <Loader2 className="h-4 w-4 animate-spin" /> Grading &amp; Updating Radar...
-                </>
-              ) : (
-                'Submit & Verify My Skills'
-              )}
-            </Button>
           </div>
-        )}
+
+          <Button variant="accent" className="w-full" onClick={onClose}>
+            Back to Dashboard
+          </Button>
+        </div>
+      ) : (
+        <div className="space-y-4">
+          {questions.map((q, qIdx) => (
+            <div key={q._id || qIdx} className="rounded-lg border border-line bg-paper p-4">
+              <div className="mb-2 flex items-center justify-between">
+                <span className="font-mono text-xs font-semibold text-pine">
+                  Question {qIdx + 1}/{questions.length}
+                </span>
+                <span className="rounded border border-line bg-panel px-2 py-0.5 font-mono text-[11px] text-muted">
+                  {q.skillTag}
+                </span>
+              </div>
+              <p className="mb-3 text-sm font-medium text-ink">{q.question}</p>
+              <div className="space-y-2">
+                {q.options.map((opt, optIdx) => {
+                  const selected = answers[qIdx] === optIdx;
+                  return (
+                    <button
+                      key={optIdx}
+                      aria-pressed={selected}
+                      type="button"
+                      onClick={() => setAnswers((prev) => ({ ...prev, [qIdx]: optIdx }))}
+                      className={`flex w-full items-center rounded-lg border px-3.5 py-2 text-left text-xs transition cursor-pointer ${
+                        selected
+                          ? 'border-pine bg-pine/15 text-ink font-medium'
+                          : 'border-line bg-panel text-ink hover:border-line'
+                      }`}
+                    >
+                      {opt}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+
+          <Button
+            variant="emerald"
+            size="lg"
+            className="w-full"
+            disabled={submitting || Object.keys(answers).length < questions.length}
+            onClick={handleSubmit}
+          >
+            {submitting ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" /> Grading &amp; Updating Radar...
+              </>
+            ) : (
+              'Submit & Verify My Skills'
+            )}
+          </Button>
+        </div>
+      )}
     </Dialog>
   );
 }

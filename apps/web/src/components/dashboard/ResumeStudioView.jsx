@@ -1,3 +1,4 @@
+import { Versions } from './Jobs';
 import { useEffect, useState } from 'react';
 import { FileText, Sparkles, Loader2, CheckCircle2, AlertCircle } from 'lucide-react';
 import api from '../../services/api';
@@ -6,6 +7,9 @@ import { Button } from '../ui/Button';
 export default function ResumeStudioView({ onScoreUpdated }) {
   const [rawText, setRawText] = useState('');
   const [report, setReport] = useState(null);
+  const [projects, setProjects] = useState([]);
+  const [projectIds, setProjectIds] = useState([]);
+  const [parent, select] = useState('');
   const [draft, setDraft] = useState('');
   const [analyzing, setAnalyzing] = useState(false);
   const [generating, setGenerating] = useState(false);
@@ -15,6 +19,7 @@ export default function ResumeStudioView({ onScoreUpdated }) {
     api
       .get('/resume/latest')
       .then((res) => {
+        setProjects(res.data.projects || []);
         if (res.data.report) {
           setReport(res.data.report);
           setRawText(res.data.report.rawText || '');
@@ -32,7 +37,7 @@ export default function ResumeStudioView({ onScoreUpdated }) {
     }
     setAnalyzing(true);
     try {
-      const res = await api.post('/resume/analyze', { rawText });
+      const res = await api.post('/resume/analyze', { rawText, versionId: parent });
       setReport(res.data.report);
       onScoreUpdated?.(res.data.report.score);
     } catch (err) {
@@ -46,7 +51,7 @@ export default function ResumeStudioView({ onScoreUpdated }) {
     setGenerating(true);
     setError('');
     try {
-      const res = await api.post('/resume/generate-draft');
+      const res = await api.post('/resume/generate-draft', { projectIds });
       setDraft(res.data.generatedDraft);
       setRawText(res.data.generatedDraft);
     } catch (err) {
@@ -68,11 +73,34 @@ export default function ResumeStudioView({ onScoreUpdated }) {
           </div>
 
           <Button variant="secondary" size="sm" onClick={handleGenerateDraft} disabled={generating}>
-            {generating ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5 text-pine" />}
+            {generating ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <Sparkles className="h-3.5 w-3.5 text-pine" />
+            )}
             Auto-Generate from Profile
           </Button>
         </div>
 
+        {projects.length > 0 && (
+          <fieldset className="mb-4 space-y-2 text-sm">
+            <legend>Include in generated draft</legend>
+            {projects.map((p) => (
+              <label className="block" key={p._id}>
+                <input
+                  type="checkbox"
+                  checked={projectIds.includes(p._id)}
+                  onChange={(e) =>
+                    setProjectIds(
+                      e.target.checked ? [...projectIds, p._id] : projectIds.filter((id) => id !== p._id),
+                    )
+                  }
+                />{' '}
+                {p.title} ({p.status === 'completed' ? 'Completed' : 'In progress'})
+              </label>
+            ))}
+          </fieldset>
+        )}
         {error && (
           <div className="mb-3 rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 text-xs text-error">
             {error}
@@ -100,10 +128,11 @@ export default function ResumeStudioView({ onScoreUpdated }) {
             )}
           </Button>
         </form>
+        <Versions {...{ parent, select, rawText, setRawText, projectIds, setProjectIds }} />
       </div>
 
       <div className="lg:col-span-6 panel p-6">
-        <h3 className="text-base font-bold text-ink">ATS Score &amp; AI Feedback</h3>
+        <h3 className="text-base font-bold text-ink">Estimated ATS score &amp; AI feedback</h3>
 
         {!report ? (
           <div className="mt-6 rounded-lg border border-line bg-paper p-10 text-center text-sm text-muted">
@@ -115,15 +144,12 @@ export default function ResumeStudioView({ onScoreUpdated }) {
             <div className="flex items-center justify-between rounded-lg border border-pine/30 bg-pine/10 p-4">
               <div>
                 <p className="font-mono text-[11px] font-semibold uppercase text-pine">
-                  ATS Compatibility Score
+                  Estimated ATS compatibility
                 </p>
                 <p className="font-mono text-3xl font-bold text-ink">{report.score} / 100</p>
               </div>
               <div className="h-2 w-36 overflow-hidden rounded-full bg-wash">
-                <div
-                  className="h-full rounded-full bg-pine"
-                  style={{ width: `${report.score}%` }}
-                />
+                <div className="h-full rounded-full bg-pine" style={{ width: `${report.score}%` }} />
               </div>
             </div>
 

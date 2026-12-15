@@ -1,10 +1,12 @@
 import { useState } from 'react';
+import {TaskForm} from './Tools'
+import { Memory } from './Planner';
 import { Bot, Send, Loader2, Sparkles } from 'lucide-react';
 import { Dialog } from '../ui/Dialog';
 import api from '../../services/api';
 import { Button } from '../ui/Button';
 
-export default function AIMentorQuickChat({ isOpen, onClose, targetRole }) {
+export default function AIMentorQuickChat({ isOpen, onClose, targetRole,setTasks }) {
   const [messages, setMessages] = useState([
     {
       role: 'assistant',
@@ -29,7 +31,7 @@ export default function AIMentorQuickChat({ isOpen, onClose, targetRole }) {
 
     try {
       const res = await api.post('/dashboard/mentor-chat', { message: userMsg });
-      setMessages((prev) => [...prev, { role: 'assistant', content: res.data.reply }]);
+      setMessages((prev) => [...prev, { role: 'assistant', content: res.data.reply,task:res.data.task,sources:res.data.sources }]);
     } catch (err) {
       setMessages((prev) => [
         ...prev,
@@ -41,7 +43,12 @@ export default function AIMentorQuickChat({ isOpen, onClose, targetRole }) {
   };
 
   return (
-    <Dialog open={isOpen} onClose={onClose} title="AI career mentor" className="max-w-sm p-0 sm:p-0 sm:ml-auto sm:mr-5 sm:mt-auto sm:mb-5">
+    <Dialog
+      open={isOpen}
+      onClose={onClose}
+      title="AI career mentor"
+      className="max-w-sm p-0 sm:p-0 sm:ml-auto sm:mr-5 sm:mt-auto sm:mb-5"
+    >
       <div className="flex items-center justify-between border-b border-line px-4 py-3">
         <div className="flex items-center gap-2">
           <div className="flex h-7 w-7 items-center justify-center rounded-lg border border-pine/30 bg-pine/10 text-pine">
@@ -52,21 +59,30 @@ export default function AIMentorQuickChat({ isOpen, onClose, targetRole }) {
             <p className="font-mono text-[11px] text-pine">Your workspace assistant</p>
           </div>
         </div>
-
       </div>
 
-      <div role="log" aria-live="polite" className="max-h-[50dvh] h-72 space-y-3 overflow-y-auto bg-paper p-4 text-xs">
+      <div className="px-4">
+        <Memory />
+      </div>
+      <div
+        role="log"
+        aria-live="polite"
+        className="max-h-[50dvh] h-72 space-y-3 overflow-y-auto bg-paper p-4 text-xs"
+      >
         {messages.map((m, idx) => (
           <div key={idx} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
             <div
               className={`max-w-[85%] rounded-lg px-3 py-2 leading-relaxed ${
-                m.role === 'user'
-                  ? 'bg-pine text-on-accent'
-                  : 'border border-line bg-panel text-ink'
+                m.role === 'user' ? 'bg-pine text-on-accent' : 'border border-line bg-panel text-ink'
               }`}
             >
               {m.role === 'assistant' && <Bot className="mb-1 h-3.5 w-3.5 text-pine" />}
               {m.content}
+              {!!m.sources?.length&&<p className="mt-2 text-muted">Based on {m.sources.map(s=>s.type).join(', ')}</p>}
+              {m.task&&<details className="tools"><summary>Review suggestion</summary><TaskForm task={{title:m.task}} done={t=>{
+               setTasks(prev=>[...prev,t])
+               setMessages(prev=>prev.map((x,i)=>i===idx?{...x,task:null,content:x.content+' Task scheduled.'}:x))
+              }}/></details>}
             </div>
           </div>
         ))}
@@ -86,7 +102,13 @@ export default function AIMentorQuickChat({ isOpen, onClose, targetRole }) {
           onChange={(e) => setInput(e.target.value)}
           className="min-w-0 flex-1 rounded-lg border border-line bg-paper px-3 py-2 text-xs text-ink focus:border-pine focus:outline-none"
         />
-        <Button aria-label="Send message" type="submit" variant="accent" size="sm" disabled={sending || !input.trim()}>
+        <Button
+          aria-label="Send message"
+          type="submit"
+          variant="accent"
+          size="sm"
+          disabled={sending || !input.trim()}
+        >
           <Send className="h-3.5 w-3.5" />
         </Button>
       </form>

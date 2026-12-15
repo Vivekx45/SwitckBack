@@ -14,10 +14,14 @@ async function protect(req, res, next) {
     const token = authHeader.split(' ')[1];
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
     const user = await User.findById(decoded.id).select('-passwordHash');
-    if (!user) {
+    if (!user || user.deleting || (decoded.version ?? 0) !== user.sessionVersion) {
       return res.status(401).json({ message: 'User not found' });
     }
 
+    if(user.onboardingCompleted){
+      try{await require('../services/planTransfer').resume(user)}
+      catch{return res.status(503).json({message:'Plan transfer pending. Retry to resume.'})}
+    }
     req.user = user;
     next();
   } catch (error) {

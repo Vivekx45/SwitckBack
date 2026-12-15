@@ -10,7 +10,7 @@ const skillItemSchema = new mongoose.Schema(
     },
     verifiedScore: { type: Number, min: 0, max: 100, default: null },
   },
-  { _id: false }
+  { _id: false },
 );
 
 const profileSchema = new mongoose.Schema(
@@ -39,6 +39,7 @@ const profileSchema = new mongoose.Schema(
       type: [String],
       default: [],
     },
+    activeVersion: String,
     careerGoal: {
       type: String,
       default: 'undecided',
@@ -61,7 +62,7 @@ const profileSchema = new mongoose.Schema(
       default: 'Internship / Placement',
     },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 module.exports = mongoose.models.Profile || mongoose.model('Profile', profileSchema);

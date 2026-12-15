@@ -1,10 +1,28 @@
 import { useEffect, useState } from 'react';
+import { useData } from './Tools';
 import { Mic, Send, Loader2, Award, Play, Bot, User } from 'lucide-react';
 import api from '../../services/api';
 import { Button } from '../ui/Button';
 
 export default function MockInterviewView({ onInterviewFinished }) {
   const [interviewType, setInterviewType] = useState('Mixed');
+  const { jobs = [] } = useData('/jobs');
+  const { versions = [] } = useData('/resumes/versions');
+  const [job, choose] = useState(''),
+    [version, select] = useState(''),
+    [voice, say] = useState('');
+  const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+  function dictate() {
+    const mic = new Speech();
+    mic.onresult = (e) => setAnswer((old) => old + ' ' + e.results[0][0].transcript);
+    mic.onerror = () => say('Could not transcribe. Please type instead.');
+    mic.onend = () =>
+      say((previous) => (previous === 'Listening…' ? 'Review the transcript before submitting.' : previous));
+    say('Listening…');
+    mic.start();
+  }
+  const { reviews = [] } = useData('/portfolio');
+  const [reviewId, pick] = useState('');
   const [session, setSession] = useState(null);
   const [history, setHistory] = useState([]);
   const [answer, setAnswer] = useState('');
@@ -23,7 +41,7 @@ export default function MockInterviewView({ onInterviewFinished }) {
     setStarting(true);
     setError('');
     try {
-      const res = await api.post('/interview/start', { interviewType });
+      const res = await api.post('/interview/start', { interviewType, reviewId, version, job });
       setSession(res.data.session);
     } catch (err) {
       setError(err.friendlyMessage || 'Failed to start mock interview.');
@@ -66,7 +84,47 @@ export default function MockInterviewView({ onInterviewFinished }) {
             </h2>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="tools w-full">
+            <details>
+              <summary>Interview sources · optional</summary>
+              <p>
+                Selected resume text, job details and project file names are sent to Gemini with your skill
+                gaps.
+              </p>
+              <select aria-label="Resume version" value={version} onChange={(e) => select(e.target.value)}>
+                <option value="">No resume</option>
+                {versions.map((v) => (
+                  <option key={v._id} value={v._id}>
+                    {v.title}
+                  </option>
+                ))}
+              </select>
+              <select aria-label="Job" value={job} onChange={(e) => choose(e.target.value)}>
+                <option value="">No job</option>
+                {jobs.map((v) => (
+                  <option key={v._id} value={v._id}>
+                    {v.title} · {v.employer}
+                  </option>
+                ))}
+              </select>
+              <p>{versions.find((v) => v._id === version)?.text}</p>
+              <p>{jobs.find((v) => v._id === job)?.description}</p>
+            </details>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <select
+              className="bg-paper text-sm max-w-40"
+              aria-label="Project review"
+              value={reviewId}
+              onChange={(e) => pick(e.target.value)}
+            >
+              <option value="">No project</option>
+              {reviews.map((r) => (
+                <option value={r._id} key={r._id}>
+                  {r.title} · {r.commit.slice(0, 8)}
+                </option>
+              ))}
+            </select>
             <select
               aria-label="Interview style"
               value={interviewType}
@@ -86,7 +144,10 @@ export default function MockInterviewView({ onInterviewFinished }) {
         </div>
 
         {error && (
-          <div role="alert" className="mb-4 rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-2.5 text-xs text-error">
+          <div
+            role="alert"
+            className="mb-4 rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-2.5 text-xs text-error"
+          >
             {error}
           </div>
         )}
@@ -96,16 +157,19 @@ export default function MockInterviewView({ onInterviewFinished }) {
             <Mic className="mx-auto mb-3 h-9 w-9 text-pine" />
             <h3 className="text-base font-semibold text-ink">Ready to Practice?</h3>
             <p className="mx-auto mt-1 max-w-md text-sm text-muted">
-              Select your interview style above and click <strong>Start Interview</strong>. Gemini
-              will ask 5 progressive questions, evaluate each answer, and give you a final hiring
-              readiness score.
+              Select your interview style above and click <strong>Start Interview</strong>. Gemini will ask 5
+              progressive questions, evaluate each answer, and give you an interview practice score.
             </p>
           </div>
         ) : (
           <div>
             <div className="mb-3 flex items-center justify-between font-mono text-[11px] text-muted">
-              <span>Target: <strong className="text-ink">{session.targetRole}</strong> ({session.interviewType})</span>
-              <span>Q {session.questionCount}/{session.maxQuestions}</span>
+              <span>
+                Target: <strong className="text-ink">{session.targetRole}</strong> ({session.interviewType})
+              </span>
+              <span>
+                Q {session.questionCount}/{session.maxQuestions}
+              </span>
             </div>
 
             <div className="mb-4 h-80 space-y-3 overflow-y-auto rounded-lg border border-line bg-paper p-4">
@@ -161,7 +225,16 @@ export default function MockInterviewView({ onInterviewFinished }) {
                 <p className="mt-2 text-xs text-ink leading-relaxed">{session.finalSummary}</p>
               </div>
             ) : (
-              <form onSubmit={handleRespond} className="flex gap-2">
+              <form onSubmit={handleRespond} className="flex flex-wrap gap-2">
+                {Speech && (
+                  <div className="w-full text-xs">
+                    <Button type="button" variant="secondary" onClick={dictate}>
+                      Dictate answer
+                    </Button>{' '}
+                    Your browser may use an online speech service. Switchback saves only submitted text.{' '}
+                    {voice}
+                  </div>
+                )}
                 <input
                   type="text"
                   placeholder="Type your interview answer clearly..."
@@ -193,10 +266,30 @@ export default function MockInterviewView({ onInterviewFinished }) {
                   </span>
                 </div>
                 <p className="mt-1 font-mono text-[11px] text-muted">
+                  <button
+                    className="underline mr-2"
+                    onClick={() => {
+                      setSession(h);
+                      setAnswer('');
+                    }}
+                  >
+                    Open session
+                  </button>
                   {h.interviewType} &bull; {new Date(h.createdAt).toLocaleDateString()}
                 </p>
               </div>
             ))}
+            {history.length >= 10 && (
+              <Button
+                variant="secondary"
+                onClick={async () => {
+                  const r = await api.get('/interview/history?cursor=' + history.at(-1)._id);
+                  setHistory([...history, ...r.data.sessions]);
+                }}
+              >
+                Load older
+              </Button>
+            )}
           </div>
         )}
       </div>

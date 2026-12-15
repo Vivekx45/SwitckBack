@@ -10,8 +10,8 @@ export default function ReadinessBanner({
   onStartQuiz,
   onToggleDiscovery,
 }) {
-  const score = careerPlan?.readinessScore ?? 0;
-  const streak = activityLog?.streakDays ?? 1;
+  const score = careerPlan?.readinessScore ?? null;
+  const streak = activityLog?.streakDays ?? 0;
 
   return (
     <div className="rounded-2xl border border-line bg-wash p-6 sm:p-8">
@@ -31,12 +31,8 @@ export default function ReadinessBanner({
             )}
           </div>
 
-          <h1 className="display text-4xl sm:text-5xl">
-            Welcome back, {user?.name || 'Student'}
-          </h1>
-          <p className="mt-1 text-sm text-muted">
-            Your skills, priorities, and next steps in one place.
-          </p>
+          <h1 className="display text-4xl sm:text-5xl">Welcome back, {user?.name || 'Student'}</h1>
+          <p className="mt-1 text-sm text-muted">Your skills, priorities, and next steps in one place.</p>
         </div>
 
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -45,19 +41,22 @@ export default function ReadinessBanner({
               Career Readiness
             </p>
             <div className="mt-0.5 flex items-baseline gap-1">
-              <span className="font-mono text-3xl font-bold text-ink">{score}</span>
+              <span className="font-mono text-3xl font-bold text-ink">{score ?? 'N/A'}</span>
               <span className="font-mono text-sm text-muted">/ 100</span>
             </div>
             <div className="mt-2 h-1.5 w-36 overflow-hidden rounded-full bg-wash">
               <div
                 className="h-full rounded-full bg-gradient-to-r from-pine to-clay transition-all duration-500"
-                style={{ width: `${score}` }}
+                style={{ width: `${score ?? 0}%` }}
               />
             </div>
           </div>
 
           <div className="flex flex-col gap-2">
-            <Button variant="accent" size="md" onClick={onStartQuiz}>
+            {careerPlan?.isFallback && (
+              <p className="text-xs">Assessments paused. Retry in career discovery.</p>
+            )}
+            <Button variant="accent" size="md" disabled={careerPlan?.isFallback} onClick={onStartQuiz}>
               <Sparkles className="h-4 w-4" />
               Take the skill quiz
             </Button>

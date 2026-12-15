@@ -1,11 +1,6 @@
 import { FileText, Mic, Zap, Map, ArrowRight } from 'lucide-react';
 
-export default function ActionWidgets({
-  careerPlan,
-  activityLog,
-  onOpenMentor,
-  onNavigateTab,
-}) {
+export default function ActionWidgets({ careerPlan, activityLog, onOpenMentor, onNavigateTab }) {
   const resumeScore = activityLog?.resumeScore ?? '—';
   const interviewsDone = activityLog?.mockInterviewsCompleted || 0;
 
@@ -37,7 +32,7 @@ export default function ActionWidgets({
               <FileText className="h-3.5 w-3.5 text-pine" /> Resume Score
             </span>
             <span className="rounded border border-line bg-paper px-2 py-0.5 font-mono text-[11px] text-muted">
-              ATS
+              AI estimate
             </span>
           </div>
           <div className="mt-1 flex items-baseline gap-1.5">
@@ -65,12 +60,8 @@ export default function ActionWidgets({
               {interviewsDone} Done
             </span>
           </div>
-          <p className="mt-1 text-base font-semibold text-ink">
-            {careerPlan?.targetRole || 'Tech Role'}
-          </p>
-          <p className="mt-1 text-sm text-muted">
-            Practice Technical &amp; HR rounds with AI feedback.
-          </p>
+          <p className="mt-1 text-base font-semibold text-ink">{careerPlan?.targetRole || 'Tech Role'}</p>
+          <p className="mt-1 text-sm text-muted">Practice Technical &amp; HR rounds with AI feedback.</p>
         </div>
         <button
           type="button"
@@ -83,10 +74,18 @@ export default function ActionWidgets({
 
       <div className="panel p-5">
         <div className="mb-2 flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-warning">
-          <Map className="size-4"/> Learning roadmap
+          <Map className="size-4" /> Learning roadmap
         </div>
-        <p className="text-sm leading-relaxed text-muted">Review this week’s milestones and mark your practice tasks complete.</p>
-        <button type="button" className="mt-4 inline-flex items-center gap-1 text-xs font-medium text-pine hover:underline" onClick={() => onNavigateTab('roadmap')}>View roadmap <ArrowRight size={13}/></button>
+        <p className="text-sm leading-relaxed text-muted">
+          Review this week’s milestones and mark your practice tasks complete.
+        </p>
+        <button
+          type="button"
+          className="mt-4 inline-flex items-center gap-1 text-xs font-medium text-pine hover:underline"
+          onClick={() => onNavigateTab('roadmap')}
+        >
+          View roadmap <ArrowRight size={13} />
+        </button>
       </div>
     </div>
   );

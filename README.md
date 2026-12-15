@@ -14,9 +14,9 @@ With Docker running and Docker Compose installed, start the project from the rep
 docker compose up
 ```
 
-Open [Switchback on localhost:8080](http://localhost:8080). Select **Explore demo** and enter a demo ID, or create an account with email and password. Returning with the same demo ID opens your saved workspace.
+Open [Switchback on localhost:8080](http://localhost:8080). Select **Explore demo** and enter a demo ID, or create an account with email and password. Returning with the same demo ID opens your saved workspace. New email accounts require a six-digit code. Configure a mail provider in the [feature guide](docs/features.md#email-verification) to enable signup, recovery and changes of email.
 
-Compose starts MongoDB and generates the session-signing key automatically. You can try the app with built-in AI fallback responses before connecting a Gemini account.
+Compose starts MongoDB and a network-disabled Python and SQLite practice runner, and generates the session-signing key automatically. Without Gemini, you can explore the workspace with sample learning content. Career scoring, quizzes, interviews and resume analysis or drafting require a successful Gemini response. After connecting Gemini, use **Explore career paths** to retry an unavailable assessment.
 
 The appearance control in the header switches between light and dark. Switchback follows your device preference until you choose a theme, then remembers your choice in this browser.
 
@@ -47,6 +47,8 @@ The API reads the key at runtime. Keep the real value in the ignored `.env` file
 | Roadmap and projects | Work through weekly milestones, track daily tasks, and attach repositories to portfolio projects. |
 | Interview practice | Rehearse technical and behavioral interviews and review feedback on your answers. |
 | Resume studio | Check a resume for missing keywords and generate a draft using your profile and projects. |
+
+The [implementation plan](IMPLEMENTATION_PLAN.md) and [feature setup and verification guide](docs/features.md) describe the additional workspace tabs and optional service configuration.
 
 ## Repository map
 

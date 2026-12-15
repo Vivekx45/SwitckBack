@@ -2,6 +2,8 @@ const mongoose = require('mongoose');
 
 const resumeReportSchema = new mongoose.Schema(
   {
+    assessed: Boolean,
+    versionId: String,
     userId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
@@ -14,7 +16,7 @@ const resumeReportSchema = new mongoose.Schema(
     improvements: { type: [String], default: [] },
     generatedDraft: { type: String, default: '' },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 module.exports = mongoose.models.ResumeReport || mongoose.model('ResumeReport', resumeReportSchema);

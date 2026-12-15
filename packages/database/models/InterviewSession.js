@@ -7,11 +7,15 @@ const interviewMessageSchema = new mongoose.Schema(
     feedback: { type: String, default: '' },
     questionScore: { type: Number, default: null },
   },
-  { _id: false }
+  { _id: false },
 );
 
 const interviewSessionSchema = new mongoose.Schema(
   {
+    assessed: Boolean,
+    communicationScore: Number,
+    context: String,
+    reviewId: String,
     userId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
@@ -34,9 +38,8 @@ const interviewSessionSchema = new mongoose.Schema(
       default: 'active',
     },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 module.exports =
-  mongoose.models.InterviewSession ||
-  mongoose.model('InterviewSession', interviewSessionSchema);
+  mongoose.models.InterviewSession || mongoose.model('InterviewSession', interviewSessionSchema);

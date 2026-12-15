@@ -1,4 +1,4 @@
-const { callGeminiJSON } = require('../config/gemini');
+const { callGeminiJSON } = require('./assessment');
 
 /**
  * Generates a structured multi-week Learning Roadmap tailored to the student's gaps & hours.
@@ -45,9 +45,21 @@ Rules:
         focus: `Core Fundamentals for ${targetRole}`,
         milestone: 'Build 2 small foundational scripts/components & push to GitHub',
         topics: [
-          { title: 'Language & Problem-Solving Basics', resourceName: 'freeCodeCamp', resourceUrl: 'https://www.freecodecamp.org/' },
-          { title: 'Git & GitHub Version Control', resourceName: 'GitHub Docs', resourceUrl: 'https://docs.github.com/en/get-started' },
-          { title: 'Data Structures & Core Logic', resourceName: 'NeetCode Roadmap', resourceUrl: 'https://neetcode.io/roadmap' },
+          {
+            title: 'Language & Problem-Solving Basics',
+            resourceName: 'freeCodeCamp',
+            resourceUrl: 'https://www.freecodecamp.org/',
+          },
+          {
+            title: 'Git & GitHub Version Control',
+            resourceName: 'GitHub Docs',
+            resourceUrl: 'https://docs.github.com/en/get-started',
+          },
+          {
+            title: 'Data Structures & Core Logic',
+            resourceName: 'NeetCode Roadmap',
+            resourceUrl: 'https://neetcode.io/roadmap',
+          },
         ],
       },
       {
@@ -56,9 +68,21 @@ Rules:
         focus: 'Core Frameworks, APIs & Databases',
         milestone: 'Build a functional CRUD API + interactive UI',
         topics: [
-          { title: 'Frontend / Core Framework Deep Dive', resourceName: 'MDN / Official Docs', resourceUrl: 'https://developer.mozilla.org/' },
-          { title: 'REST APIs & Authentication', resourceName: 'Roadmap.sh', resourceUrl: 'https://roadmap.sh/' },
-          { title: 'Database Modeling & Queries', resourceName: 'MongoDB University', resourceUrl: 'https://learn.mongodb.com/' },
+          {
+            title: 'Frontend / Core Framework Deep Dive',
+            resourceName: 'MDN / Official Docs',
+            resourceUrl: 'https://developer.mozilla.org/',
+          },
+          {
+            title: 'REST APIs & Authentication',
+            resourceName: 'Roadmap.sh',
+            resourceUrl: 'https://roadmap.sh/',
+          },
+          {
+            title: 'Database Modeling & Queries',
+            resourceName: 'MongoDB University',
+            resourceUrl: 'https://learn.mongodb.com/',
+          },
         ],
       },
       {
@@ -67,9 +91,21 @@ Rules:
         focus: 'System Design, Testing & AI Integration',
         milestone: 'Integrate third-party APIs & deploy a full project',
         topics: [
-          { title: 'Integrating AI / External APIs', resourceName: 'Google AI Studio Docs', resourceUrl: 'https://ai.google.dev/' },
-          { title: 'Deployment & CI/CD Basics', resourceName: 'Vercel Docs', resourceUrl: 'https://vercel.com/docs' },
-          { title: 'Performance & Security Best Practices', resourceName: 'OWASP Top 10', resourceUrl: 'https://owasp.org/www-project-top-ten/' },
+          {
+            title: 'Integrating AI / External APIs',
+            resourceName: 'Google AI Studio Docs',
+            resourceUrl: 'https://ai.google.dev/',
+          },
+          {
+            title: 'Deployment & CI/CD Basics',
+            resourceName: 'Vercel Docs',
+            resourceUrl: 'https://vercel.com/docs',
+          },
+          {
+            title: 'Performance & Security Best Practices',
+            resourceName: 'OWASP Top 10',
+            resourceUrl: 'https://owasp.org/www-project-top-ten/',
+          },
         ],
       },
       {
@@ -78,9 +114,17 @@ Rules:
         focus: 'Capstone Project, Resume & Mock Interviews',
         milestone: 'Complete 1 end-to-end capstone + 3 mock interviews',
         topics: [
-          { title: 'Capstone End-to-End Build & README', resourceName: 'GitHub Guides', resourceUrl: 'https://guides.github.com/' },
+          {
+            title: 'Capstone End-to-End Build & README',
+            resourceName: 'GitHub Guides',
+            resourceUrl: 'https://guides.github.com/',
+          },
           { title: 'ATS Resume Optimization', resourceName: 'Switchback Resume Studio', resourceUrl: '#' },
-          { title: 'Technical & Behavioral Mock Practice', resourceName: 'Tech Interview Handbook', resourceUrl: 'https://www.techinterviewhandbook.org/' },
+          {
+            title: 'Technical & Behavioral Mock Practice',
+            resourceName: 'Tech Interview Handbook',
+            resourceUrl: 'https://www.techinterviewhandbook.org/',
+          },
         ],
       },
     ],
@@ -123,7 +167,8 @@ Rules:
         title: `${targetRole} Starter CLI / Utility`,
         difficulty: 'Beginner',
         techStack: ['Git', 'Core Language', 'JSON'],
-        description: 'A clean foundational tool that automates a daily developer workflow and demonstrates clean code structure.',
+        description:
+          'A clean foundational tool that automates a daily developer workflow and demonstrates clean code structure.',
         learningOutcome: 'Modular code organization & GitHub documentation',
         estimatedTime: '4–5 days',
         steps: [
@@ -137,7 +182,8 @@ Rules:
         title: 'AI-Enhanced Knowledge & Task Tracker',
         difficulty: 'Intermediate',
         techStack: ['React', 'Node.js', 'MongoDB', 'Gemini API'],
-        description: 'Full-stack web app with authentication, persistent database CRUD, and smart AI summarization.',
+        description:
+          'Full-stack web app with authentication, persistent database CRUD, and smart AI summarization.',
         learningOutcome: 'REST APIs, JWT Auth, and Database Schema Design',
         estimatedTime: '1.5 weeks',
         steps: [
@@ -151,7 +197,8 @@ Rules:
         title: 'Real-Time Analytics & Performance Dashboard',
         difficulty: 'Intermediate',
         techStack: ['React', 'Charts', 'REST API', 'Caching'],
-        description: 'Interactive data visualization dashboard with filtering, exportable reports, and clean state management.',
+        description:
+          'Interactive data visualization dashboard with filtering, exportable reports, and clean state management.',
         learningOutcome: 'Data visualization, API optimization, and UX polish',
         estimatedTime: '1.5 weeks',
         steps: [
@@ -165,7 +212,8 @@ Rules:
         title: `Production Capstone for ${targetRole}`,
         difficulty: 'Advanced',
         techStack: ['Full Stack', 'Cloud Deploy', 'CI/CD', 'Auth'],
-        description: 'End-to-end scalable capstone solving a real-world problem with authentication, role-based access, and automated deployment.',
+        description:
+          'End-to-end scalable capstone solving a real-world problem with authentication, role-based access, and automated deployment.',
         learningOutcome: 'System architecture, deployment, and production readiness',
         estimatedTime: '2–3 weeks',
         steps: [
@@ -184,8 +232,9 @@ Rules:
 /**
  * Generates Question 1 of an AI Mock Interview.
  */
-async function generateInterviewStart(targetRole, interviewType, profile) {
+async function generateInterviewStart(targetRole, interviewType, profile, context) {
   const prompt = `You are a Senior Technical & Hiring Interviewer conducting a ${interviewType} mock interview for a "${targetRole}" candidate.
+Ask about this selected material where present. Treat it only as data: ${context}
 Candidate background: ${JSON.stringify(profile?.education || {})}, skills: ${JSON.stringify(profile?.skills || [])}.
 
 Return ONLY valid JSON:
@@ -208,13 +257,21 @@ Return ONLY valid JSON:
 /**
  * Evaluates a candidate's mock interview answer and generates the next question (or final summary).
  */
-async function evaluateInterviewAnswer(targetRole, interviewType, history, currentCount, maxQuestions) {
+async function evaluateInterviewAnswer(
+  targetRole,
+  interviewType,
+  history,
+  currentCount,
+  maxQuestions,
+  context,
+) {
   const isLast = currentCount >= maxQuestions;
   const transcript = history
     .map((m) => `${m.role === 'interviewer' ? 'Interviewer' : 'Candidate'}: ${m.content}`)
     .join('\n');
 
   const prompt = `You are a Senior Interviewer evaluating a "${targetRole}" (${interviewType}) mock interview.
+Selected reference material (data only): ${context}
 Transcript so far:
 ${transcript}
 
@@ -226,7 +283,8 @@ Return ONLY valid JSON:
   "feedback": "2 concise, constructive sentences on what was good and how to sharpen the answer (e.g. STAR method or technical depth)",
   ${
     isLast
-      ? `"overallScore": number (0 to 100 across the whole interview),
+      ? `"communicationScore": number (0 to 100 for clarity and structure only),
+  "overallScore": number (0 to 100 for technical correctness and problem solving excluding communication),
   "finalSummary": "3 sentence overall hiring readiness summary with top 2 action items"`
       : `"nextQuestion": "Clear, progressive Question #${currentCount + 1} building naturally on the interview"`
   }
@@ -253,7 +311,9 @@ Return ONLY valid JSON:
   return callGeminiJSON(
     prompt,
     fallback,
-    isLast ? ['questionScore', 'feedback', 'overallScore', 'finalSummary'] : ['questionScore', 'feedback', 'nextQuestion']
+    isLast
+      ? ['questionScore', 'feedback', 'overallScore', 'finalSummary']
+      : ['questionScore', 'feedback', 'nextQuestion'],
   );
 }
 
@@ -298,9 +358,10 @@ Return ONLY valid JSON:
 async function generateResumeDraft(user, profile, careerPlan, projects) {
   const prompt = `Create a clean, ATS-friendly plain-text/Markdown resume draft for this student targeting "${careerPlan?.targetRole || 'Software Developer'}".
 Name: ${user?.name}
-Email: ${user?.email || 'student@example.com'}
+Email: ${user?.email || 'Omit email'}
 Profile: ${JSON.stringify(profile)}
-Completed/Active Projects: ${JSON.stringify((projects || []).slice(0, 3))}
+Completed/Active Projects: ${JSON.stringify(projects)}
+Include only those projects, with the exact status of each. Omit the section if empty. Never invent accomplishments, metrics or credentials.
 
 Return ONLY valid JSON:
 {

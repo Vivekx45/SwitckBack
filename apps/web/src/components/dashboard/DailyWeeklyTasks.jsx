@@ -86,7 +86,11 @@ export default function DailyWeeklyTasks({ tasks, setTasks }) {
         />
       </div>
 
-      {error && <p role="alert" className="mb-3 text-sm text-error">{error}</p>}
+      {error && (
+        <p role="alert" className="mb-3 text-sm text-error">
+          {error}
+        </p>
+      )}
       <form onSubmit={handleAdd} className="mb-4 flex flex-wrap gap-2">
         <input
           type="text"
@@ -130,13 +134,16 @@ export default function DailyWeeklyTasks({ tasks, setTasks }) {
                 ) : (
                   <Square className="h-4 w-4 shrink-0 text-muted" />
                 )}
-                <span className={`text-xs font-medium ${t.isCompleted ? 'line-through text-muted' : 'text-ink'}`}>
+                <span
+                  className={`text-xs font-medium ${t.isCompleted ? 'line-through text-muted' : 'text-ink'}`}
+                >
                   {t.title}
                 </span>
               </button>
 
               <div className="flex items-center gap-2">
                 <span className="rounded border border-line bg-panel px-2 py-0.5 font-mono text-[11px] uppercase text-muted">
+                  {t.topicId && 'Roadmap · '}
                   {t.category}
                 </span>
                 <button

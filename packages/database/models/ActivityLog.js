@@ -8,9 +8,10 @@ const activityLogSchema = new mongoose.Schema(
       required: true,
       unique: true,
     },
+    activeDay: Number,
     streakDays: {
       type: Number,
-      default: 1,
+      default: 0,
     },
     lastActiveDate: {
       type: Date,
@@ -29,7 +30,7 @@ const activityLogSchema = new mongoose.Schema(
       default: null,
     },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 module.exports = mongoose.models.ActivityLog || mongoose.model('ActivityLog', activityLogSchema);

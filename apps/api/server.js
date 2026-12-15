@@ -3,11 +3,7 @@ const express = require('express');
 const cors = require('cors');
 const { connectDB, mongoose } = require('../../packages/database');
 const { requireDB, notFound, errorHandler } = require('./middleware/errorMiddleware');
-const {
-  securityHeaders,
-  createRateLimiter,
-  requestLogger,
-} = require('./middleware/securityMiddleware');
+const { securityHeaders, createRateLimiter, requestLogger } = require('./middleware/securityMiddleware');
 
 const authRoutes = require('./routes/authRoutes');
 const onboardingRoutes = require('./routes/onboardingRoutes');
@@ -27,7 +23,7 @@ app.use(
   cors({
     origin: process.env.CLIENT_URL || 'http://localhost:5173',
     credentials: true,
-  })
+  }),
 );
 app.use(express.json({ limit: '1mb' }));
 app.use(requestLogger);
@@ -64,6 +60,11 @@ if (process.env.STATIC_DIR) {
   });
 }
 
+app.use('/api', requireDB, require('./routes/account'), require('./routes/learning'));
+app.use('/api', requireDB, require('./routes/planner'));
+app.use('/api', requireDB, require('./routes/practice'));
+app.use('/api', requireDB, require('./routes/employment'));
+app.use('/api', requireDB, require('./routes/community'));
 // 404 & Global Error Handling Middleware
 app.use(notFound);
 app.use(errorHandler);
@@ -76,10 +77,11 @@ app.listen(PORT, process.env.HOST, () => {
 async function initDatabaseWithRetry() {
   try {
     await connectDB(process.env.MONGO_URI);
+    require('./services/reminders').start()
   } catch (err) {
     console.error('MongoDB Atlas connection failed:', err.message);
     console.error(
-      'ACTION REQUIRED: In MongoDB Atlas -> Network Access, add 0.0.0.0/0 (Allow Access from Anywhere). Retrying in 5s...'
+      'ACTION REQUIRED: In MongoDB Atlas -> Network Access, add 0.0.0.0/0 (Allow Access from Anywhere). Retrying in 5s...',
     );
     setTimeout(initDatabaseWithRetry, 5000);
   }
