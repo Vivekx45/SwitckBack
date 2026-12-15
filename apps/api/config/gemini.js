@@ -36,7 +36,7 @@ async function callGeminiJSON(prompt, fallbackData, requiredKeys = []) {
   }
 
   const model = client.getGenerativeModel({
-    model: 'gemini-3.8-flash',
+    model: 'gemini-flash-lite-latest',
     generationConfig: {
       responseMimeType: 'application/json',
       temperature: 0.4,
@@ -48,7 +48,7 @@ async function callGeminiJSON(prompt, fallbackData, requiredKeys = []) {
       const result = await Promise.race([
         model.generateContent(prompt),
         new Promise((_, reject) =>
-          setTimeout(() => reject(new Error('Gemini request timed out after 15s')), 15000)
+          setTimeout(() => reject(new Error('Gemini request timed out after 30s')), 30000)
         ),
       ]);
       const text = result.response.text();
